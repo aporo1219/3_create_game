@@ -18,6 +18,11 @@ void AGamePlayerController::BeginPlay()
 	//UIをクリックさせる
 	SetInputMode(FInputModeGameAndUI());
 
+	//カメラの初期化
+	InititalizeCamera();
+
+	ChangeCamera(ECameraType::MAP);
+
 	//BattleManagerの取得
 	m_BattleManager = Cast<ABattleManager>(
 		UGameplayStatics::GetActorOfClass(
@@ -95,6 +100,26 @@ void AGamePlayerController::BeginPlay()
 }
 
 /// <summary>
+/// カメラの初期化
+/// </summary>
+void AGamePlayerController::InititalizeCamera()
+{
+	//カメラの生成
+	m_Camera = GetWorld()->SpawnActor<ACameraActor>(
+		ACameraActor::StaticClass(),
+		FVector::ZeroVector,
+		FRotator::ZeroRotator
+	);
+
+	//カメラの可否
+	if (!m_Camera)
+		return;
+
+	//カメラを有効化
+	SetViewTarget(m_Camera);
+}
+
+/// <summary>
 /// バトルUIのボタンから攻撃処理を呼び出す
 /// </summary>
 void AGamePlayerController::CallAttackBattleUI()
@@ -167,6 +192,9 @@ void AGamePlayerController::ExecuteMapEvent(EMapMassType _MassType)
 		//マップUIを非表示
 		HideMapUI();
 
+		//カメラ切り換え
+		ChangeCamera(ECameraType::BATTLE);
+
 		//バトルUI表示
 		if (m_BattleWidget)
 		{
@@ -198,4 +226,39 @@ void AGamePlayerController::HideMapUI()
 			ESlateVisibility::Collapsed
 		);
 	}
+}
+
+/// <summary>
+/// カメラの変更関数
+/// </summary>
+/// <param name="_Type"></param>
+void AGamePlayerController::ChangeCamera(ECameraType _Type)
+{
+	if (!m_Camera)
+		return;
+
+	FVector l_CameraLoc;
+	FRotator l_CameraRot;
+
+	//場面
+	switch (_Type)
+	{
+	case ECameraType::MAP:
+		l_CameraLoc = FVector(0.0f, 0.0f, 1500.0f);
+		l_CameraRot = FRotator(-90.0f, 0.0f, 0.0f);
+		break;
+
+	case ECameraType::BATTLE:
+
+		l_CameraLoc = FVector(0.0f, -650.0f, 700.0f);
+		l_CameraRot = FRotator(-40.0f, 35.0f, 0.0f);
+		break;
+	}
+
+	//カメラの位置変更
+	m_Camera->SetActorLocation(l_CameraLoc);
+	m_Camera->SetActorRotation(l_CameraRot);
+
+	//カメラの切り換え
+	SetViewTargetWithBlend(m_Camera, Constant::m_CHANGE_CAMERA_SPEED);
 }

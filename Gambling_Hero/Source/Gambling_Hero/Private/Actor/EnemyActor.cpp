@@ -7,8 +7,13 @@
 AEnemyActor::AEnemyActor()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bCanEverTick = false;
 
+	m_EnemyMeshComponent =
+		CreateDefaultSubobject<USkeletalMeshComponent>(
+			TEXT("EnemyMesh"));
+
+	RootComponent = m_EnemyMeshComponent;
 }
 
 void AEnemyActor::BeginPlay()
@@ -37,6 +42,14 @@ void AEnemyActor::SetData(UEnemyData* _EnemyData)
 	m_CurrentHP = m_MaxHP;
 	m_Attack = m_EnemyData->GetAttackPower();
 	m_Defense = m_EnemyData->GetDefencePower();
+
+	//“G‚Ì3Dƒ‚ƒfƒ‹Ý’è
+	if (m_EnemyMeshComponent)
+	{
+		m_EnemyMeshComponent->SetSkeletalMesh(
+			m_EnemyData->GetSkeletalMesh()
+		);
+	}
 }
 
 /// <summary>

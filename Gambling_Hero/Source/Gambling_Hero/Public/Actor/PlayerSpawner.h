@@ -26,10 +26,10 @@ public:
 
 protected:
 	//ìGÇÃÉNÉâÉX
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enemy")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player")
 	TSubclassOf<APlayerActor> m_PlayerClass;
 	//ê∂ê¨à íu
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enemy")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player")
 	FVector m_SpawnLoc = FVector::ZeroVector;
 
 public:

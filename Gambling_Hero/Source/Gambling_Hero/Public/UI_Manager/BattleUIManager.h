@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "UObject/NoExportTypes.h"
 #include "UI/BattleUI.h"
+#include "UI/ResultUI.h"
 #include "BattleUIManager.generated.h"
 
 /**
@@ -38,6 +39,8 @@ public:
 	void ControlBetButtonsEnabled(bool _IsEnabled);
 	//バトルUIを隠す関数
 	void HideBattleUI();
+	//バトルUIを制御する関数
+	void SetVisibility(EBattleResult _Result);
 private:
 	//操作対象ウィジェット
 	UPROPERTY()

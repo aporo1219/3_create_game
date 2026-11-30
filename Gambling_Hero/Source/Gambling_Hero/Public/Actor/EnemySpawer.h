@@ -33,7 +33,7 @@ protected:
 	TObjectPtr<UEnemyData> m_EnemyData;
 	//ê∂ê¨à íu
 	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category = "Enemy")
-	FVector m_SpawnLoc = FVector::ZeroVector;
+	FVector m_SpawnLoc;
 
 public:
 	//ìGÇÃê∂ê¨ä÷êî

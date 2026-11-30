@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
 #include "EnemyActionData.h"
+#include "Engine/SkeletalMesh.h"
 #include "EnemyData.generated.h"
 
 /**
@@ -31,6 +32,9 @@ protected:
 	//“G‚Ìs“®
 	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category = "Enemy")
 	TArray<TObjectPtr<UEnemyActionData>> m_Actions;
+	//“G‚Ì3Dƒ‚ƒfƒ‹
+	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category = "Enemy")
+	TObjectPtr<USkeletalMesh> m_EnemyMesh;
 
 public:
 	//•Ï”æ“¾ŠÖ”
@@ -40,4 +44,6 @@ public:
 	int32 GetDefencePower() const {return  m_DefencePower;};
 	const TArray<TObjectPtr<UEnemyActionData>>&
 		GetActions() const { return m_Actions; };
+	USkeletalMesh* GetSkeletalMesh() const {
+		return m_EnemyMesh;};
 };

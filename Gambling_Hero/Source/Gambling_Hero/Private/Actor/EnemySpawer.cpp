@@ -9,6 +9,8 @@ AEnemySpawer::AEnemySpawer()
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = false;
 
+	//èâä˙à íu
+	m_SpawnLoc = FVector::ZeroVector;
 }
 
 // Called when the game starts or when spawned
@@ -41,8 +43,8 @@ AEnemyActor* AEnemySpawer::Spawn()
 	AEnemyActor* l_Enemy =
 		GetWorld()->SpawnActor<AEnemyActor>(
 			m_EnemyClass,
-			m_SpawnLoc,
-			FRotator::ZeroRotator
+			GetActorLocation(),
+			GetActorRotation()
 		);
 
 	//ê∂ê¨Ç≈Ç´Ç»Ç¢èÍçá

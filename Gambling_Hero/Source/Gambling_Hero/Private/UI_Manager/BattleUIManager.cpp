@@ -134,3 +134,27 @@ void UBattleUIManager::HideBattleUI()
 			ESlateVisibility::Collapsed
 		);
 }
+
+/// <summary>
+/// バトルUIの表示、非表示を切り換える関数
+/// </summary>
+/// <param name="_Result"></param>
+void UBattleUIManager::SetVisibility(EBattleResult _Result)
+{
+	if (!m_BattleWidget)
+		return;
+
+	if (_Result == EBattleResult::VICTORY ||
+		_Result == EBattleResult::DEFEAT)
+	{
+		m_BattleWidget->SetVisibility(
+			ESlateVisibility::Collapsed);
+
+	}
+	else
+	{
+		m_BattleWidget->SetVisibility(
+			ESlateVisibility::Visible
+		);
+	}
+}

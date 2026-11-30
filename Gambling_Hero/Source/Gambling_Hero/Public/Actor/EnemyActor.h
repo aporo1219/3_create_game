@@ -9,6 +9,7 @@
 #include "Other/Constant.h"
 #include "Actor/PlayerActor.h"
 #include "Manager/BattleCalcuManager.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "EnemyActor.generated.h"
 
 UCLASS()
@@ -27,7 +28,10 @@ protected:
 	//敵のデータ
 	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category = "Enemy")
 	TObjectPtr<UEnemyData> m_EnemyData;
-
+	//敵の3Dモデル表示コンポーネント
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Enemy")
+	TObjectPtr<USkeletalMeshComponent> m_EnemyMeshComponent;
+	
 private:
 	//最大HP
 	int32 m_MaxHP{ 0 };
@@ -39,6 +43,7 @@ private:
 	int32 m_Defense{ 0 };
 	//ガードしているか
 	bool m_IsGuard{ false };
+
 public:	
 	//取得関数
 	int32 GetCurrentHP() const {return m_CurrentHP;};

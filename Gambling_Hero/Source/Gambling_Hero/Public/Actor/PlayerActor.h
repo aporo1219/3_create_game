@@ -7,6 +7,9 @@
 #include "Manager/DiseManager.h"
 #include "Manager/ItemManager.h"
 #include "Other/Constant.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Animation/PlayerAnimationManager.h"
+#include "Animation/PlayerAnimationMoveManager.h"
 #include "PlayerActor.generated.h"
 
 UCLASS()
@@ -25,7 +28,12 @@ protected:
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
-
+	
+private:
+	//プレイヤーの3Dモデル
+	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category = "Player",
+		meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<USkeletalMeshComponent> m_PlayerMesh;
 protected:
 	//最大HP
 	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category = "Player")
@@ -42,12 +50,27 @@ protected:
 	//アイテム管理クラス
 	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category = "Player")
 	TObjectPtr<UItemManager> m_ItemInventory;
+	//アニメーションの管理
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Manager")
+	TObjectPtr<UPlayerAnimationManager> m_AnimationManager;
+	//移動管理
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Manager")
+	TObjectPtr<UPlayerAnimationMoveManager> m_AnimMoveManager;
 
 public:
 	//取得関数
 	int32 GetCurrentHP() const { return m_CurrentHP; };
 	int32 GetMoney() const { return m_Money; };
 	int32 GetMaxHP() const { return m_MaxHP; };
+	//プレイヤーのアニメーションマネジャー
+	UPlayerAnimationManager* GetAnimationManager() const
+	{ return m_AnimationManager;}
+	//プレイヤーメッシュ取得
+	USkeletalMeshComponent* GetPlayerMesh() const
+	{ return m_PlayerMesh; }
+	//移動管理取得
+	UPlayerAnimationMoveManager* GetMovementAnimManager() const
+	{return m_AnimMoveManager;	}
 
 	//ダメージ関数
 	void ApplyDamage(int32 _Damage);

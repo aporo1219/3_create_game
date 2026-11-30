@@ -10,6 +10,8 @@
 #include "UI_Manager/BattleUIManager.h"
 #include "UI/MapUI.h"
 #include "Other/Constant.h"
+#include "Other/CameraType.h"
+#include "Camera/CameraActor.h"
 #include "GamePlayerController.generated.h"
 
 class UUSerWidget;
@@ -55,6 +57,9 @@ private:
 	//UI管理クラス
 	UPROPERTY()
 	TObjectPtr<UBattleUIManager> m_BattleUIManager;
+	//カメラオブジェクト
+	UPROPERTY()
+	TObjectPtr<ACameraActor> m_Camera;
 
 public:
 	//UIのボタンから呼び出し
@@ -71,4 +76,8 @@ public:
 	void ExecuteMapEvent(EMapMassType _MassType);
 	//マップUIの非表示
 	void HideMapUI();
+	//カメラ切り換え
+	void ChangeCamera(ECameraType _Type);
+	//カメラの初期化
+	void InititalizeCamera();
 };

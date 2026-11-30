@@ -3,12 +3,13 @@
 
 #include "Manager/BattleManager.h"
 #include "Manager/BattleCalcuManager.h"
+#include "Kismet/GameplayStatics.h"
 
 // Sets default values
 ABattleManager::ABattleManager()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = false;
+	PrimaryActorTick.bCanEverTick = true;
 
 }
 
@@ -18,61 +19,77 @@ void ABattleManager::BeginPlay()
 	Super::BeginPlay();
 
 	//スポナーがあるかチェック
-	if (!m_EnemySpawner||!m_PlayerSpawner)
-	{
-		UE_LOG(LogTemp, Error, TEXT("NO_Spawner"));
+	if (!m_EnemySpawner)
 		return;
-	}
 
-	//スポナー生成
-	AEnemySpawer* l_SpawnerE =
-		GetWorld()->SpawnActor<AEnemySpawer>(
-			m_EnemySpawner,
-			GetActorLocation(),
-			GetActorRotation()
-		);
+	
+	m_PlayerSpawner = Cast<APlayerSpawner>(
+		UGameplayStatics::GetActorOfClass(
+			GetWorld(),
+			APlayerSpawner::StaticClass())
+	);
 
-	APlayerSpawner* l_SpawnerP =
-		GetWorld()->SpawnActor<APlayerSpawner>(
-			m_PlayerSpawner,
-			GetActorLocation(),
-			GetActorRotation()
-		);
 
-	//スポナーが生成されたか
-	if (!l_SpawnerE || !l_SpawnerP)
-	{
-			UE_LOG(LogTemp, Error, TEXT("No_Create_Spawner"));
-			return;
-	}
-
-	//敵の取得
-	m_Enemy = l_SpawnerE->Spawn();
-	//プレイヤーの取得
-	m_Player = l_SpawnerP->Spawn();
-
-	if (!m_Enemy || !m_Player)
-	{
-		UE_LOG(LogTemp, Error, TEXT("Can't_Create_Actor"));
+	//プレイヤーのスポーンを取得出来たか
+	if (!m_PlayerSpawner)
 		return;
-	}
 
 	//プレイヤーアクションマネージャーの生成
 	m_PlayerActionManager =
 		NewObject<UPlayerActionManager>(this);
 
 	if (!m_PlayerActionManager)
-	{
-		UE_LOG(LogTemp, Error,
-			TEXT("Failed to create PlayerActionManager"));
 		return;
-	}
 }
 
 // Called every frame
 void ABattleManager::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	if (!m_Player)
+		return;
+
+	//攻撃アニメーション終了待ち
+	if (m_IsWaitAttack)
+	{
+		if (m_Player->GetAnimationManager()->GetIsPlayingAttack())
+			return;
+
+		//攻撃終了
+		m_IsWaitAttack = false;
+
+		//帰還開始
+		m_IsReturn = true;
+		m_IsPlayerMove = true;
+
+		m_Player->GetMovementAnimManager()->ReturnStartLoc();
+
+		return;
+	}
+
+	//移動中でなければ終了
+	if (!m_IsPlayerMove)
+		return;
+
+	//まだ移動中なら待機
+	if (m_Player->GetMovementAnimManager()->GetIsMove())
+		return;
+
+	//移動完了
+	m_IsPlayerMove = false;
+
+	//帰還完了
+	if (m_IsReturn)
+	{
+		m_IsReturn = false;
+
+		EndPlayerTurn();
+		return;
+	}
+
+	//敵への接近完了
+	OnPlayerMoveCompleted();
 }
 
 /// <summary>
@@ -120,6 +137,38 @@ void ABattleManager::StartBattle()
 	m_IsBattle = true;
 	m_TurnCount++;
 	m_BattleState = EBattleState::PLAYER_TURN;
+
+	//敵の生成位置
+	FVector l_EnemySpawnLoc = FVector(700.0f, 300.0f, 000.0f);
+
+	//スポナー生成
+	AEnemySpawer* l_SpawnerE =
+		GetWorld()->SpawnActor<AEnemySpawer>(
+			m_EnemySpawner,
+			l_EnemySpawnLoc,
+			GetActorRotation()
+		);
+
+	//スポナーが生成されたか
+	if (!l_SpawnerE)
+	{
+		UE_LOG(LogTemp, Error, TEXT("No_Create_Spawner"));
+		return;
+	}
+
+
+	//敵の取得
+	m_Enemy = l_SpawnerE->Spawn();
+
+	if (!m_Enemy)
+	{
+		UE_LOG(LogTemp, Error, TEXT("Can't_Create_Actor"));
+		return;
+	}
+
+	//プレイヤーの生成
+	if (m_PlayerSpawner)
+		m_Player = m_PlayerSpawner->Spawn();
 
 	UpdateBattleUI();
 
@@ -205,6 +254,8 @@ void ABattleManager::RequestPlayerAction(EPlayerAction _Action)
 	//敵のターン
 	EndPlayerTurn();
 }
+
+
 /// <summary>
 /// ベット受付処理関数
 /// </summary>
@@ -261,8 +312,40 @@ void ABattleManager::ConfirmedPlayerAction()
 	//攻撃値の計算
 	if (m_PlayerAction == EPlayerAction::ATTACK)
 	{
-		m_PlayerActionManager->ApplyAttackDamage(m_DiceValue, m_Enemy);
+		m_IsPlayerMove = true;
+
+		//敵の位置に移動
+		m_Player->GetMovementAnimManager()->StartMove(
+			m_Enemy->GetActorLocation());
+
+		return;
 	}
+
+	//ガード
+	else if (m_PlayerAction == EPlayerAction::DEFENSE)
+	{
+		//アニメーション再生
+		m_Player->GetAnimationManager()->PlayDefenceAnim(
+			m_Player->GetPlayerMesh()
+		);
+
+		return;
+	}
+}
+
+/// <summary>
+/// プレイヤーの攻撃終了後の処理関数
+/// </summary>
+void ABattleManager::OnPlayerMoveCompleted()
+{
+	//攻撃アニメーション再生
+	if (m_Player)
+	{
+		m_Player->GetAnimationManager()->PlayAttackAnim(
+			m_Player->GetPlayerMesh()
+		);
+	}
+	m_PlayerActionManager->ApplyAttackDamage(m_DiceValue, m_Enemy);
 
 	//UI更新
 	UpdateBattleUI();
@@ -270,13 +353,15 @@ void ABattleManager::ConfirmedPlayerAction()
 	//勝敗判定
 	JudeBattle();
 
+
 	//戦闘終了
 	if (!m_IsBattle)
 		return;
 
-	//敵のターンへ
-	EndPlayerTurn();
+	//攻撃アニメーション終了待ち
+	m_IsWaitAttack = true;
 }
+
 
 /// <summary>
 /// プレイヤーターン終わり
@@ -404,7 +489,7 @@ void ABattleManager::Win()
 	m_IsBattle = false;
 	m_BattleState = EBattleState::VICTORY;
 	m_Result = EBattleResult::VICTORY;
-	m_BattleUIManager->HideBattleUI();
+	m_BattleUIManager->SetVisibility(m_Result);
 	ShowResult(m_Result);
 
 }
@@ -417,7 +502,7 @@ void ABattleManager::Lose()
 	m_IsBattle = false;
 	m_BattleState = EBattleState::DEFEAT;
 	m_Result = EBattleResult::DEFEAT;
-	m_BattleUIManager->HideBattleUI();
+	m_BattleUIManager->SetVisibility(m_Result);
 	ShowResult(m_Result);
 }
 

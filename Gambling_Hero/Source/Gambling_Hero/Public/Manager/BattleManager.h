@@ -76,13 +76,20 @@ private:
 	TObjectPtr<AResultManager> m_ResultManager;
 	//勝敗
 	EBattleResult m_Result{ EBattleResult::NONE };
+	//プレイヤーが移動中か
+	bool m_IsPlayerMove{ false };
+	//プレイヤーが元に戻っているか
+	bool m_IsReturn{ false };
+	//攻撃モーション終了
+	bool m_IsWaitAttack{ false };
+
 protected:
 	//Spawner取得ポインター
 	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category = "Battle")
 	TSubclassOf<AEnemySpawer> m_EnemySpawner;
 	//プレイヤー取得ポインター
-	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category = "Battle")
-	TSubclassOf<APlayerSpawner> m_PlayerSpawner;
+	UPROPERTY()
+	TObjectPtr<APlayerSpawner> m_PlayerSpawner;
 
 public:
 	//取得関数
@@ -97,6 +104,8 @@ public:
 	void RequestPlayerAction(EPlayerAction _Action);
 	//ベットボタンが押されたとき
 	void RequestBet();
+	//プレイヤーの移動後の処理
+	void OnPlayerMoveCompleted();
 	//プレイヤーの行動の確定
 	void ConfirmedPlayerAction();
 	//戦闘UIの表示更新関数

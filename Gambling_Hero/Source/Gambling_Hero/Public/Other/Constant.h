@@ -22,4 +22,10 @@ public:
 	static constexpr int32 m_Bet_Value{ 10 };
 	//UIのpri
 	static constexpr int32 m_UI_PRI{ 20 };
+	//カメラの切り換えスピード
+	static constexpr float m_CHANGE_CAMERA_SPEED{ 0.5f };
+	//プレイヤーの攻撃移動モーション
+	static constexpr float m_PLAYER_ALPHA_TIME{ 1.0f };
+	//敵との距離
+	static constexpr float m_ATTACK_SPOT{ 150.0f };
 };

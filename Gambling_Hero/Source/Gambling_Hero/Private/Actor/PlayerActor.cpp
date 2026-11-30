@@ -7,7 +7,14 @@
 APlayerActor::APlayerActor()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = false;
+	PrimaryActorTick.bCanEverTick = true;
+
+	//プレイヤーメッシュ生成
+	m_PlayerMesh = CreateDefaultSubobject<
+		USkeletalMeshComponent>(TEXT("PlayerMesh"));
+
+	//RootComponentに設定
+	RootComponent = m_PlayerMesh;
 
 	//ダイスマネージャーのコンポーネントを作成
 	m_DiceInventory =
@@ -20,6 +27,15 @@ APlayerActor::APlayerActor()
 			TEXT("ItemInventory")
 		);
 
+	m_AnimationManager =
+		CreateDefaultSubobject<UPlayerAnimationManager>(
+			TEXT("AnimationManager")
+		);
+
+	m_AnimMoveManager =
+		CreateDefaultSubobject<UPlayerAnimationMoveManager>(
+			TEXT("AnimMoveManager")
+		);
 }
 
 // Called when the game starts or when spawned
