@@ -28,4 +28,6 @@ public:
 	static constexpr float m_PLAYER_ALPHA_TIME{ 1.0f };
 	//敵との距離
 	static constexpr float m_ATTACK_SPOT{ 150.0f };
+	//アニメーションストップポイント
+	static constexpr float m_ANIM_STOP_POINT{ 0.2f };
 };

@@ -315,8 +315,8 @@ void ABattleManager::ConfirmedPlayerAction()
 		m_IsPlayerMove = true;
 
 		//“G‚ÌˆÊ’u‚ÉˆÚ“®
-		m_Player->GetMovementAnimManager()->StartMove(
-			m_Enemy->GetActorLocation());
+		/*m_Player->GetMovementAnimManager()->StartMove(
+			m_Enemy->GetActorLocation());*/
 
 		return;
 	}

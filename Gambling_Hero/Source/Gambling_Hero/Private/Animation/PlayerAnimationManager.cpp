@@ -17,14 +17,7 @@ UPlayerAnimationManager::UPlayerAnimationManager()
 /// <param name="_Mesh"></param>
 void UPlayerAnimationManager::PlayAttackAnim(USkeletalMeshComponent* _Mesh)
 {
-    //アニメーションの可否
-	if (!_Mesh || !m_AttackMontage)
-		return;
-
 	UAnimInstance* l_AnimIns = _Mesh->GetAnimInstance();
-
-	if (!l_AnimIns)
-		return;
 
 	m_IsPlayingAttack = true;
 
@@ -50,17 +43,43 @@ void UPlayerAnimationManager::PlayAttackAnim(USkeletalMeshComponent* _Mesh)
 /// <param name="_Mesh"></param>
 void UPlayerAnimationManager::PlayDefenceAnim(USkeletalMeshComponent* _Mesh)
 {
-	if (!_Mesh || !m_GuardMontage)
+	//すでにガード中なら再生しない
+	if (m_IsPlayingDefence)
 		return;
 
-	UAnimInstance* l_AnimIns = _Mesh->GetAnimInstance();
-
-	if (!l_AnimIns)
+    UAnimInstance* l_AnimIns = General(_Mesh, m_GuardMontage);
+ 
+	//ガード中なら再生しない
+	if (l_AnimIns->Montage_IsPlaying(m_GuardMontage))
 		return;
 
-	l_AnimIns->Montage_Play(m_GuardMontage);
+	//ガードアニメーション再生
+	float l_Result = l_AnimIns->Montage_Play(m_GuardMontage);
+
+	if (l_Result <= 0.0f)
+		return;
+
+	//Defaultセレクションをループさせる
+	l_AnimIns->Montage_SetNextSection(
+		FName(TEXT("Default")),
+		FName(TEXT("Default")),
+		m_GuardMontage
+	);
+
+	//ガード中にする
+	m_IsPlayingDefence = true;
 }
 
+/// <summary>
+/// 死亡アニメーション
+/// </summary>
+/// <param name="_Mesh"></param>
+void UPlayerAnimationManager::PlayDeathAnim(USkeletalMeshComponent* _Mesh)
+{
+	UAnimInstance* l_AnimIns = General(_Mesh, m_DeathMontage);
+
+	l_AnimIns->Montage_Play(m_DeathMontage);
+}
 /// <summary>
 /// 攻撃モーション終了通知関数
 /// </summary>
@@ -81,16 +100,28 @@ void UPlayerAnimationManager::EndDefenceAnim(
 	USkeletalMeshComponent* _Mesh
 )
 {
-	if (!_Mesh || !m_GuardMontage)
-		return;
-
-	UAnimInstance* l_AnimIns = _Mesh->GetAnimInstance();
-
-	if (!l_AnimIns)
-		return;
+	UAnimInstance* l_AnimIns = General(_Mesh, m_GuardMontage);
 
 	m_IsPlayingDefence = false;
 
 	//ガードアニメーション停止
-	l_AnimIns->Montage_Stop(0.2f, m_GuardMontage);
+	l_AnimIns->Montage_Stop(Constant::m_ANIM_STOP_POINT, m_GuardMontage);
+}
+
+/// <summary>
+/// 共通関数
+/// </summary>
+/// <returns></returns>
+UAnimInstance* UPlayerAnimationManager::General(USkeletalMeshComponent* _Mesh,
+	UAnimMontage* _Montage)
+{
+	if (!_Mesh || !_Montage)
+		return nullptr;
+
+	UAnimInstance* l_AnimIns = _Mesh->GetAnimInstance();
+
+	if (!l_AnimIns)
+		return nullptr;
+
+	return l_AnimIns;
 }

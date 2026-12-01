@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "Other/Constant.h"
 #include "PlayerAnimationManager.generated.h"
 
 
@@ -23,22 +24,34 @@ protected:
 	//防御アニメーション
 	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category = "Animation")
 	TObjectPtr<UAnimMontage> m_GuardMontage;
+	//死亡アニメーション
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
+	TObjectPtr<UAnimMontage> m_DeathMontage;
 private:
 	//攻撃モーション再生中フラグ
 	bool m_IsPlayingAttack{ false };
 	//防御モーション再生フラグ
 	bool m_IsPlayingDefence{ false };
+	//死亡モーション再生フラグ
+	bool m_IsPlayingDeath{ false };
 public:	
 	//攻撃アニメーション再生
 	void PlayAttackAnim(USkeletalMeshComponent* _Mesh);
 	//防御アニメーション再生
 	void PlayDefenceAnim(USkeletalMeshComponent* _Mesh);
+	//死亡アニメーション再生
+	void PlayDeathAnim(USkeletalMeshComponent* _Mesh);
 	//攻撃モーション終了
 	void OnAttackAnimEnd(UAnimMontage* _Montage,
 		bool _Interrupted);
 	//防御終了
 	void EndDefenceAnim(USkeletalMeshComponent* _Mesh);
+	//死亡終了
+	void EndDeathAnim(USkeletalMeshComponent* _Mesh);
 
+	//共通関数
+	UAnimInstance* General(USkeletalMeshComponent* _Mesh,
+		UAnimMontage* _Montage);
 
 	bool GetIsPlayingAttack() const { return m_IsPlayingAttack; }
 };

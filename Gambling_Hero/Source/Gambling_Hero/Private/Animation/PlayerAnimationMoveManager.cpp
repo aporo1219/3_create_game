@@ -16,7 +16,7 @@ UPlayerAnimationMoveManager::UPlayerAnimationMoveManager()
 void UPlayerAnimationMoveManager::BeginPlay()
 {
 	Super::BeginPlay();
-	
+
 }
 
 /// <summary>
@@ -75,6 +75,24 @@ void UPlayerAnimationMoveManager::ReturnStartLoc()
 
 	InitVariable();
 }
+
+/// <summary>
+/// 走るアニメーション再生
+/// </summary>
+//void UPlayerAnimationMoveManager::PlayPlayerRun(
+//	USkeletalMeshComponent* _Mesh)
+//{
+//	if (!_Mesh || !m_RunMontage)
+//		return;
+//
+//	UAnimInstance* l_AnimIns = _Mesh->GetAnimInstance();
+//
+//	if (!l_AnimIns)
+//		return;
+//
+//	l_AnimIns->Montage_Stop(Constant::m_ANIM_STOP_POINT, m_RunMontage);
+//}
+
 // Called every frame
 void UPlayerAnimationMoveManager::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {

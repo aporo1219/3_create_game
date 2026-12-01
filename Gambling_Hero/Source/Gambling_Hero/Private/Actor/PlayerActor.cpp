@@ -81,7 +81,8 @@ void APlayerActor::ApplyDamage(int32 _Damage)
 
 	if (m_CurrentHP <= 0)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Lose"));
+		//アニメーション再生
+		m_AnimationManager->PlayDeathAnim(m_PlayerMesh);
 	}
 }
 

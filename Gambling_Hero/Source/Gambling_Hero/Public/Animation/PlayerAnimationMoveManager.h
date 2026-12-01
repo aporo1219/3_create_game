@@ -20,6 +20,11 @@ protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
 
+protected:
+	//走るアニメーション
+	//UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
+	//TObjectPtr<UAnimMontage> m_RunMontage;
+
 private:
 	//移動開始位置
 	FVector m_StartLoc;
@@ -38,6 +43,10 @@ public:
 	void StartMove(FVector _GoalLoc);
 	//元に戻る
 	void ReturnStartLoc();
+	//走るアニメーション再生
+	//void PlayPlayerRun(USkeletalMeshComponent* _Mesh);
+	//走るアニメーションストップ
+	//void StopPlayerRun(USkeletalMeshComponent* _Mesh);
 	//変数の初期化関数
 	void InitVariable();
 	// Called every frame
