@@ -30,6 +30,8 @@ void UUMapMassUI::InitializeMass(
 	m_MassID = _MassData->GetMassID();
 	m_MassType = _MassData->GetMassType();
 
+	m_EnemyNum = _MassData->GetEnemyNum();
+
 	if (m_MassButton)
 	{
 		m_MassButton->OnClicked.RemoveDynamic(
@@ -94,15 +96,6 @@ void UUMapMassUI::UpdateMoveState()
 	bool l_CanMove =
 		m_MapManager->CanMoveToMass(m_MassID);
 
-	UE_LOG(
-		LogTemp,
-		Warning,
-		TEXT("MassID: %d / CanMove: %d"),
-		(int32)m_MassID,
-		l_CanMove
-	);
-
-
 	m_MassButton->SetIsEnabled(l_CanMove);
 }
 
@@ -123,6 +116,6 @@ void UUMapMassUI::OnMassClicked()
 		//全マスの移動可能状態を更新
 		m_MapUI->UpdateAllMoveStates();
 		//マスのイベント実行
-		m_MapUI->ExecuteMassEvent(m_MassType);
+		m_MapUI->ExecuteMassEvent(m_MassType,m_EnemyNum);
 	}
 }

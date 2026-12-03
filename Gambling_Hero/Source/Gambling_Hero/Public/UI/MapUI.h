@@ -48,5 +48,5 @@ public:
 	void UpdateAllMoveStates();
 
 	//É}ÉXé¿çsä÷êî
-	void ExecuteMassEvent(EMapMassType _MassType);
+	void ExecuteMassEvent(EMapMassType _MassType,int32 _EnemNum);
 };

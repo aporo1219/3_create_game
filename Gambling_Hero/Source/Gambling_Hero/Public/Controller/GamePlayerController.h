@@ -73,7 +73,7 @@ public:
 	void CallNoGambleUI();
 	//マスイベント実行
 	UFUNCTION()
-	void ExecuteMapEvent(EMapMassType _MassType);
+	void ExecuteMapEvent(EMapMassType _MassType,int32 _EnemyNum);
 	//マップUIの非表示
 	void HideMapUI();
 	//カメラ切り換え

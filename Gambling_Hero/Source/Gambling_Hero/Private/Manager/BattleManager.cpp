@@ -63,7 +63,7 @@ void ABattleManager::Tick(float DeltaTime)
 		m_IsReturn = true;
 		m_IsPlayerMove = true;
 
-		m_Player->GetMovementAnimManager()->ReturnStartLoc();
+		//m_Player->GetMovementAnimManager()->ReturnStartLoc();
 
 		return;
 	}
@@ -73,8 +73,8 @@ void ABattleManager::Tick(float DeltaTime)
 		return;
 
 	//まだ移動中なら待機
-	if (m_Player->GetMovementAnimManager()->GetIsMove())
-		return;
+	/*if (m_Player->GetMovementAnimManager()->GetIsMove())
+		return;*/
 
 	//移動完了
 	m_IsPlayerMove = false;
@@ -128,7 +128,7 @@ void ABattleManager::UpdateBattleUI()
 /// <summary>
 /// 戦闘開始
 /// </summary>
-void ABattleManager::StartBattle()
+void ABattleManager::StartBattle(int32 _EnemyNum)
 {
 	//戦闘時だったら飛ばす
 	if (m_IsBattle)
@@ -151,20 +151,21 @@ void ABattleManager::StartBattle()
 
 	//スポナーが生成されたか
 	if (!l_SpawnerE)
-	{
-		UE_LOG(LogTemp, Error, TEXT("No_Create_Spawner"));
 		return;
-	}
 
+	//敵を指定数生成
+	m_Enemies = l_SpawnerE->SpawnEnemies(_EnemyNum);
 
-	//敵の取得
-	m_Enemy = l_SpawnerE->Spawn();
+	//生成されたか
+	if (m_Enemies.Num() == 0)
+		return;
+
+	//最初の敵の取得
+	m_CurrnetEnemyID = 0;
+	m_Enemy = m_Enemies[m_CurrnetEnemyID];
 
 	if (!m_Enemy)
-	{
-		UE_LOG(LogTemp, Error, TEXT("Can't_Create_Actor"));
 		return;
-	}
 
 	//プレイヤーの生成
 	if (m_PlayerSpawner)
@@ -261,6 +262,8 @@ void ABattleManager::RequestPlayerAction(EPlayerAction _Action)
 /// </summary>
 void ABattleManager::RequestBet()
 {
+	UE_LOG(LogTemp, Warning, TEXT("RequestBet Called"));
+
 	//ベット待ちじゃなければ受付しない
 	if (!m_IsBattle || m_BattleState != EBattleState::PLAYER_TURN
 		|| !m_Player || !m_Enemy || !m_IsWaitingBet ||
@@ -296,6 +299,8 @@ void ABattleManager::RequestBet()
 /// </summary>
 void ABattleManager::ConfirmedPlayerAction()
 {
+	UE_LOG(LogTemp, Warning, TEXT("ConfirmedPlayerAction Called"));
+
 	if (!m_IsBattle || m_BattleState != EBattleState::PLAYER_TURN
 		|| !m_Player || !m_Enemy || !m_PlayerActionManager)
 		return;
@@ -416,23 +421,6 @@ void ABattleManager::AttackByEnemy()
 	int32 l_Defense = 0;
 	bool l_IsPlayerGuard = false;
 
-	//敵の行動を保存
-	UEnemyActionData* l_Action = m_Enemy->SelectAction();
-
-	if (!l_Action)
-		return;
-
-	// 敵が選択した行動を表示
-	if (m_BattleUIManager)
-	{
-		m_BattleUIManager->UpdateEnemyActionText(
-			FText::Format(
-				FText::FromString(TEXT("EnemyAction:{0}")),
-				l_Action->GetActionName()
-			)
-		);
-	}
-
 	//プレイヤーが防御選択時
 	if (m_PlayerAction == EPlayerAction::DEFENSE)
 	{
@@ -440,23 +428,58 @@ void ABattleManager::AttackByEnemy()
 		l_IsPlayerGuard = true;
 	}
 
-	//敵の行動
-	m_Enemy->ExecuteAction(
-		l_Action,
-		m_Player,
-		m_Defense,
-		l_IsPlayerGuard
-	);
+	//敵の行動を保存
+	for (AEnemyActor* l_Enemy : m_Enemies)
+	{
+		//敵が存在しない場合
+		if (!l_Enemy)
+			continue;
 
-	//UI更新
-	UpdateBattleUI();
+		//HP0の敵は行動しない
+		if (l_Enemy->GetCurrentHP() <= 0)
+			continue;
 
-	//勝敗判定
-	JudeBattle();
+		//プレイヤー生存チェック
+		if (m_Player->GetCurrentHP() <= 0)
+			break;
+
+		UEnemyActionData* l_Action = m_Enemy->SelectAction();
+
+		if (!l_Action)
+			continue;
+
+		// 敵が選択した行動を表示
+		if (m_BattleUIManager)
+		{
+			m_BattleUIManager->UpdateEnemyActionText(
+				FText::Format(
+					FText::FromString(TEXT("EnemyAction:{0}")),
+					l_Action->GetActionName()
+				)
+			);
+		}
+
+		//敵の行動
+		m_Enemy->ExecuteAction(
+			l_Action,
+			m_Player,
+			m_Defense,
+			l_IsPlayerGuard
+		);
+
+		//UI更新
+		UpdateBattleUI();
+
+		//勝敗判定判定
+		JudeBattle();
+	}
 
 	//防御のリセット
 	m_Defense = 0;
 	m_PlayerAction = EPlayerAction::NONE;
+
+	//UI更新
+	UpdateBattleUI();
 }	
 
 /// <summary>
@@ -469,6 +492,17 @@ void ABattleManager::JudeBattle()
 
 	if (m_Enemy->GetCurrentHP() <= 0)
 	{
+		//次の敵がいるかのチェック
+		m_CurrnetEnemyID++;
+
+		if (m_CurrnetEnemyID < m_Enemies.Num())
+		{
+			//次の敵に切り替え
+			m_Enemy = m_Enemies[m_CurrnetEnemyID];
+
+			UpdateBattleUI();
+			return;
+		}
 		//プレイヤーの勝ち
 		Win();
 		return;

@@ -33,7 +33,7 @@ void AMapManager::Initialze()
 	m_MapData->InitMass();
 
 	//STARTに設定
-	m_CurrentMassID = EMapMassID::START;
+	m_CurrentMassID = 0;
 }
 
 /// <summary>
@@ -55,11 +55,11 @@ TArray<UMapMassData*> AMapManager::GetCanMoveMasses()const
 		return l_Result;
 
 	//移動できるマスのIDの取得
-	TArray<EMapMassID> l_NextIDs =
+	TArray<int32> l_NextIDs =
 		l_CurrentMass->GetMassIDs();
 
 	//IDからマスのデータを取得
-	for (EMapMassID l_ID : l_NextIDs)
+	for (int32 l_ID : l_NextIDs)
 	{
 		UMapMassData* l_Mass = m_MapData->GetMapMass(l_ID);
 		if (l_Mass)
@@ -77,27 +77,17 @@ TArray<UMapMassData*> AMapManager::GetCanMoveMasses()const
 /// </summary>
 /// <param name="_MassID"></param>
 /// <returns></returns>
-bool AMapManager::MoveToMass(EMapMassID _MassID)
+bool AMapManager::MoveToMass(int32 _MassID)
 {
-	UE_LOG(LogTemp, Warning, TEXT("MoveToMass Called"));
-
-	UE_LOG(LogTemp, Warning, TEXT("Clicked ID: %d"), (int32)_MassID);
-
 	//移動可能なマスの取得
 	TArray<UMapMassData*> l_CanMoveMasses =
 		GetCanMoveMasses();
-
-	UE_LOG(LogTemp, Warning, TEXT("CanMoveMasses Num: %d"),
-		l_CanMoveMasses.Num());
 
 	//現在地のマスの更新
 	for (UMapMassData* l_Mass : l_CanMoveMasses)
 	{
 		if (!l_Mass)
 			continue;
-
-		UE_LOG(LogTemp, Warning, TEXT("Available ID: %d"),
-			(int32)l_Mass->GetMassID());
 
 		if ( l_Mass->GetMassID() == _MassID)
 		{
@@ -115,7 +105,7 @@ bool AMapManager::MoveToMass(EMapMassID _MassID)
 /// </summary>
 /// <param name="_MassID"></param>
 /// <returns></returns>
-bool AMapManager::CanMoveToMass(EMapMassID _MassID)const
+bool AMapManager::CanMoveToMass(int32 _MassID)const
 {
 	//移動可能なマスの取得
 	TArray<UMapMassData*> l_CanMoveMasses =

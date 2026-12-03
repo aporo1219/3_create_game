@@ -117,7 +117,7 @@ void UMapUI::UpdateAllMoveStates()
 /// マスのイベント実行
 /// </summary>
 /// <param name="_MassType"></param>
-void UMapUI::ExecuteMassEvent(EMapMassType _MassType)
+void UMapUI::ExecuteMassEvent(EMapMassType _MassType,int32 _EnemyNum)
 {
 	AGamePlayerController* l_Controller =
 		Cast<AGamePlayerController>(GetOwningPlayer());
@@ -126,5 +126,5 @@ void UMapUI::ExecuteMassEvent(EMapMassType _MassType)
 		return;
 
 	//コントローラーのマス実行関数を呼び出す
-	l_Controller->ExecuteMapEvent(_MassType);
+	l_Controller->ExecuteMapEvent(_MassType,_EnemyNum);
 }

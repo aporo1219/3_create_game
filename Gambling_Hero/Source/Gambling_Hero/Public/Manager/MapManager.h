@@ -5,7 +5,6 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "Data/MapData.h"
-#include "Data/MapData.h"
 #include "MapManager.generated.h"
 
 UCLASS()
@@ -19,7 +18,7 @@ public:
 
 private:
 	//現在のマップ
-	EMapMassID m_CurrentMassID{ EMapMassID::NONE };
+	int32 m_CurrentMassID{-1 };
 
 protected:
 	//マップデータ
@@ -29,7 +28,7 @@ protected:
 
 public:	
 	//取得関数
-	EMapMassID GetCurrentMassID() const 
+	int32 GetCurrentMassID() const 
 	{ return m_CurrentMassID; };
 	UMapData* GetmapData() const { return m_MapData; };
 	//初期化関数
@@ -38,9 +37,9 @@ public:
 	TArray<UMapMassData*> GetCanMoveMasses() const;
 	//マップの移動
 	UFUNCTION(BlueprintCallable)
-	bool MoveToMass(EMapMassID _MassID);
+	bool MoveToMass(int32 _MassID);
 	//指定したマスが移動可能か
 	UFUNCTION(BlueprintPure,Category = "Map")
-	bool CanMoveToMass(EMapMassID _MassID) const;
+	bool CanMoveToMass(int32 _MassID) const;
 
 };

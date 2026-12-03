@@ -183,7 +183,8 @@ void AGamePlayerController::CallNoGambleUI()
 /// それぞれのマス実行関数
 /// </summary>
 /// <param name="_MassType"></param>
-void AGamePlayerController::ExecuteMapEvent(EMapMassType _MassType)
+void AGamePlayerController::ExecuteMapEvent(EMapMassType _MassType,
+	int32 _EnemyNum)
 {
 	switch (_MassType)
 	{
@@ -208,7 +209,7 @@ void AGamePlayerController::ExecuteMapEvent(EMapMassType _MassType)
 		//バトル開始
 		if (m_BattleManager)
 		{
-			m_BattleManager->StartBattle();
+			m_BattleManager->StartBattle(_EnemyNum);
 		}
 
 		break;

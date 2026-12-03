@@ -53,6 +53,10 @@ private:
 	//敵取得
 	UPROPERTY()
 	TObjectPtr<AEnemyActor> m_Enemy;
+	//生成した敵の配列
+	TArray<TObjectPtr<AEnemyActor>> m_Enemies;
+	//戦闘している敵の番号
+	int32 m_CurrnetEnemyID{ 0 };
 	//プレイヤーの取得
 	UPROPERTY()
 	TObjectPtr<APlayerActor> m_Player;
@@ -96,9 +100,9 @@ public:
 	EBattleState GetBattleState() const { return m_BattleState; };
 	bool GetIsBattle() const { return m_IsBattle; };
 	int32 GetTurnCount() const { return m_TurnCount; };
-
+	
 	//戦闘開始
-	void StartBattle();
+	void StartBattle(int32 _EnemyNum);
 	//UIのボタンを受け付け、行動開始関数
 	UFUNCTION(BlueprintCallable, Category = "Battle")
 	void RequestPlayerAction(EPlayerAction _Action);

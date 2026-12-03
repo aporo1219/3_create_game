@@ -36,6 +36,8 @@ protected:
 	FVector m_SpawnLoc;
 
 public:
+	//w’è‚µ‚½”•ª“G¶¬ŠÖ”
+	TArray<AEnemyActor*> SpawnEnemies(int32 _EnemyNum);
 	//“G‚Ì¶¬ŠÖ”
-	AEnemyActor* Spawn();
+	AEnemyActor* Spawn(FVector _SpawnLoc);
 };

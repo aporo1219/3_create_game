@@ -5,6 +5,8 @@
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
 #include "Data/MapMassData.h"
+#include "Other/Constant.h"
+#include "Other/MassType.h"
 #include "MapData.generated.h"
 
 /**
@@ -20,13 +22,27 @@ protected:
 	//マップ内の全マスデータ
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Map")
 	TArray<TObjectPtr<UMapMassData>> m_MapMasses;
+private:
+	//中間層に置くマスの種類
+	TArray<EMapMassType> m_MassTypes =
+	{
+		EMapMassType::BATTLE,
+		EMapMassType::TREASURE,
+		EMapMassType::SHOP,
+		EMapMassType::REST
+	};
+
 public:
 	//マスの追加
 	UMapMassData* AddMapMass();
 	//マスの初期化
 	void InitMass();
+	//マスをつなげる
+	void ConnectMass(TArray<TArray<int32>> _Floors,
+		UMapMassData* _Start,
+		UMapMassData* _BossMass);
 	//マス取得関数
-	UMapMassData* GetMapMass(EMapMassID _ID)const;
+	UMapMassData* GetMapMass(int32 _ID)const;
 	//全マス取得関数
 	const TArray<TObjectPtr<UMapMassData>>& GetMapMasses()const
 	{

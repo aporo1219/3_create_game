@@ -21,6 +21,9 @@ class GAMBLING_HERO_API UUMapMassUI : public UUserWidget
 {
 	GENERATED_BODY()
 	
+private:
+	//敵の数
+	int32 m_EnemyNum{ 0 };
 protected:
 	//マスのボタン
 	UPROPERTY(meta = (BindWidget))
@@ -40,7 +43,7 @@ protected:
 
 	//マスID
 	UPROPERTY()
-	EMapMassID m_MassID{ EMapMassID::NONE };
+	int32 m_MassID{-1};
 
 	//マスの種類
 	UPROPERTY()
