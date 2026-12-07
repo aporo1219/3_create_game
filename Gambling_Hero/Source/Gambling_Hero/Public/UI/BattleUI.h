@@ -5,9 +5,13 @@
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
 #include "Components/Button.h"
+#include "Other/Constant.h"
 #include "BattleUI.generated.h"
 
 class UTextBlock;
+class UImage;
+class UTexter2D;
+class UScrollBox;
 /**
  * 
  */
@@ -22,8 +26,6 @@ protected:
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> m_EnemyHPText;
 	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UTextBlock> m_DiceValueText;
-	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> m_CoinValueText;
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> m_TurnText;
@@ -31,6 +33,14 @@ protected:
 	TObjectPtr<UTextBlock> m_ResultText;
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> m_EnemyActionText;
+	//サイコロの画像
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UImage>m_DiceImage;
+	//サイコロの1～6の画像
+	UPROPERTY(EditDefaultsOnly,Category = "Dice")
+	TArray<TObjectPtr<UTexture2D>> m_DiceTextures;
+	//サイコ演出用
+	FTimerHandle m_DiceRollTimer;
 	//UMGのボタンとc++の接続
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> m_ButtonAttack;
@@ -40,6 +50,17 @@ protected:
 	TObjectPtr<UButton> m_ButtonBet;
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> m_ButtonNotBet;
+	//アイテムインベントリ
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UScrollBox> m_ItemScrollBox;
+
+private:
+	int32 m_DiceRollCount{ 0 };
+	int32 m_FinalDiceValue{ 0 };
+	const float m_DICE_ROLL_TIME{ 0.08f };
+	const int32 m_DICE_VALUE_ADJUSTMENT{ 1 };
+	const int32 m_DICE_ANIM_TIME{ 12 };
+	const float m_DICE_ANIM_ANGLE{ 90.0f };
 public:
 	//プレイヤーHP更新関数
 	UFUNCTION(BlueprintCallable,Category = "Battle_UI")
@@ -68,4 +89,11 @@ public:
 	//	ベットボタンの制御
 	UFUNCTION(BlueprintCallable,Category ="Battle_UI")
 	void ControlBetlButtons(bool _IsEnabled);
+
+	//サイコロ演出関数
+	void StartDiceRoll(int32 _DiceValue);
+	void UpdateDiceRoll();
+	void SetDiceImage(int32 _DiceValue);
+	UFUNCTION(BlueprintCallable,Category = "Battle_UI")
+	void StopDiceRoll();
 };

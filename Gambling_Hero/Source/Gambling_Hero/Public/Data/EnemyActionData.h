@@ -31,10 +31,10 @@ protected:
 	//”’l(Å’á‚ğ0‚É‚·‚éj
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Action",
 		meta = (ClampMin = "0"))
-	int32 m_Value;
+	int32 m_Value{ 0 };
 	//‘I‚Î‚ê‚â‚·‚³
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Action")
-	int32 m_ActionProbability;
+	int32 m_ActionProbability{100};
 
 public:
 	//æ“¾ŠÖ”

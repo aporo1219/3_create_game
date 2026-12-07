@@ -4,20 +4,12 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
+#include "Other/ItemType.h"
 #include "ItemData.generated.h"
 
 /**
  * 
  */
-//アイテム効果の種類
-UENUM(BlueprintType)
-enum class EItemEffectType : uint8
-{
-	HEAL_HP,   //HP回復
-	ATTACK_UP, //攻撃力上昇
-	DEFENSE_UP,//防御力上昇
-	GET_COIN   //コイン取得
-};
 
 UCLASS(BlueprintType)
 class GAMBLING_HERO_API UItemData : public UPrimaryDataAsset

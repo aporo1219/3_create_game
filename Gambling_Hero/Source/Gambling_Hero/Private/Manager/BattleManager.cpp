@@ -134,6 +134,7 @@ void ABattleManager::StartBattle(int32 _EnemyNum)
 	if (m_IsBattle)
 		return;
 
+	
 	m_IsBattle = true;
 	m_TurnCount++;
 	m_BattleState = EBattleState::PLAYER_TURN;
@@ -143,10 +144,11 @@ void ABattleManager::StartBattle(int32 _EnemyNum)
 
 	//スポナー生成
 	AEnemySpawer* l_SpawnerE =
-		GetWorld()->SpawnActor<AEnemySpawer>(
-			m_EnemySpawner,
-			l_EnemySpawnLoc,
-			GetActorRotation()
+		Cast<AEnemySpawer>(
+			UGameplayStatics::GetActorOfClass(
+				GetWorld(),
+				AEnemySpawer::StaticClass()
+			)
 		);
 
 	//スポナーが生成されたか
@@ -171,7 +173,14 @@ void ABattleManager::StartBattle(int32 _EnemyNum)
 	if (m_PlayerSpawner)
 		m_Player = m_PlayerSpawner->Spawn();
 
+	//アイテム使用時の効果リセット
+	ResetItemEffectBonus();
+
 	UpdateBattleUI();
+
+
+	if (m_BattleUIManager)
+		m_BattleUIManager->StopDiceRoll();
 
 	if (m_BattleUIManager)
 	{
@@ -234,8 +243,6 @@ void ABattleManager::RequestPlayerAction(EPlayerAction _Action)
 	//防御値の保存
 	if (m_PlayerAction == EPlayerAction::DEFENSE)
 	{
-		m_Defense = m_DiceValue;
-
 		UpdateBattleUI();
 
 		//防御の確定
@@ -314,6 +321,10 @@ void ABattleManager::ConfirmedPlayerAction()
 		m_BattleUIManager->ControlBetButtonsEnabled(false);
 	}
 
+	// アイテム効果マネージャー
+	UPlayerItemEffect* l_ItemEffect =
+		m_Player->GetItemEffectManager();
+
 	//攻撃値の計算
 	if (m_PlayerAction == EPlayerAction::ATTACK)
 	{
@@ -329,15 +340,36 @@ void ABattleManager::ConfirmedPlayerAction()
 	//ガード
 	else if (m_PlayerAction == EPlayerAction::DEFENSE)
 	{
+		// サイコロの最終値に攻撃補正を加算
+		if (l_ItemEffect)
+		{
+			m_DiceValue += l_ItemEffect->GetAttackBonus();
+		}
+
+		//サイコロの値に防御補正加算
+		m_Defense = m_DiceValue;
+
+		if (l_ItemEffect)
+			m_Defense += l_ItemEffect->GetDefenseBonus();
+
 		//アニメーション再生
 		m_Player->GetAnimationManager()->PlayDefenceAnim(
 			m_Player->GetPlayerMesh()
 		);
-
 		return;
 	}
 }
 
+/// <summary>
+/// アイテム使用時の効果をリセット
+/// </summary>
+void ABattleManager::ResetItemEffectBonus()
+{
+	if (!m_Player || !m_Player->GetItemEffectManager())
+		return;
+
+	m_Player->GetItemEffectManager()->ResetItemBonus();
+}
 /// <summary>
 /// プレイヤーの攻撃終了後の処理関数
 /// </summary>
@@ -399,6 +431,12 @@ void ABattleManager::StartEnemyTurn()
 	if (!m_IsBattle)
 		return;
 
+	if (m_Player->GetCurrentHP() <= 0)
+	{
+		Lose();
+		return;
+	}
+
 	m_TurnCount++;
 	m_BattleState = EBattleState::PLAYER_TURN;
 
@@ -443,7 +481,7 @@ void ABattleManager::AttackByEnemy()
 		if (m_Player->GetCurrentHP() <= 0)
 			break;
 
-		UEnemyActionData* l_Action = m_Enemy->SelectAction();
+		UEnemyActionData* l_Action = l_Enemy->SelectAction();
 
 		if (!l_Action)
 			continue;
@@ -460,7 +498,7 @@ void ABattleManager::AttackByEnemy()
 		}
 
 		//敵の行動
-		m_Enemy->ExecuteAction(
+		l_Enemy->ExecuteAction(
 			l_Action,
 			m_Player,
 			m_Defense,
@@ -480,6 +518,9 @@ void ABattleManager::AttackByEnemy()
 
 	//UI更新
 	UpdateBattleUI();
+
+	if (m_BattleUIManager)
+		m_BattleUIManager->StopDiceRoll();
 }	
 
 /// <summary>
@@ -521,6 +562,8 @@ void ABattleManager::JudeBattle()
 void ABattleManager::Win()
 {
 	m_IsBattle = false;
+	//アイテム使用時の効果リセット
+	ResetItemEffectBonus();
 	m_BattleState = EBattleState::VICTORY;
 	m_Result = EBattleResult::VICTORY;
 	m_BattleUIManager->SetVisibility(m_Result);
@@ -534,6 +577,8 @@ void ABattleManager::Win()
 void ABattleManager::Lose()
 {
 	m_IsBattle = false;
+	//アイテム使用時の効果リセット
+	ResetItemEffectBonus();
 	m_BattleState = EBattleState::DEFEAT;
 	m_Result = EBattleResult::DEFEAT;
 	m_BattleUIManager->SetVisibility(m_Result);

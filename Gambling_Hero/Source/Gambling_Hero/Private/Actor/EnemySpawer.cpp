@@ -82,7 +82,7 @@ TArray<AEnemyActor*> AEnemySpawer::SpawnEnemies(int32 _EnemyNum)
 			Constant::m_SPACE_POS;
 
 		FVector l_Loc =
-			m_SpawnLoc + GetActorRightVector() * l_Offset;
+			m_SpawnLoc + GetActorForwardVector() * l_Offset;
 
 		AEnemyActor* l_Enemy = Spawn(l_Loc);
 

@@ -18,6 +18,10 @@ public:
 	static constexpr int32 m_RADOM{ 1 };
 	//サイコロ加算定数
 	static constexpr int32 m_SUCCES_BET{ 2 };
+	//サイコロ最小
+	static constexpr int32 m_MIN_DICE{ 1 };
+	//サイコ最大
+	static constexpr int32 m_MAX_DICE{ 6 };
 	//ベット額
 	static constexpr int32 m_Bet_Value{ 10 };
 	//UIのpri

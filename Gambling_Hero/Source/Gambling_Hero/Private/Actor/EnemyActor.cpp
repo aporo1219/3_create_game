@@ -114,13 +114,6 @@ UEnemyActionData* AEnemyActor::SelectAction()
 
 		if (l_RandomIndex <= 0)
 		{
-			UE_LOG(
-				LogTemp,
-				Warning,
-				TEXT("選択した行動: %s"),
-				*l_Action->GetActionName().ToString()
-			);
-
 			return l_Action;
 		}
 	}
@@ -178,7 +171,7 @@ void AEnemyActor::ExecuteAction(
 			break;
 		}
 
-		int32 l_Damage = 0;
+		int32 l_Damage = _Action->GetValue();
 
 		_Player->ApplyDamage(l_Damage);
 		break;
@@ -199,6 +192,16 @@ void AEnemyActor::ApplyDamage(int32 _Damage)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Damage:0"));
 		return;
+	}
+
+	//ガード中のダメージ軽減
+	if (m_IsGuard)
+	{
+		_Damage = FMath::RoundToInt(
+			_Damage * m_GuardDamageRate);
+
+		//ガード解除
+		m_IsGuard = false;
 	}
 
 	m_CurrentHP = FMath::Max(0, m_CurrentHP - _Damage);

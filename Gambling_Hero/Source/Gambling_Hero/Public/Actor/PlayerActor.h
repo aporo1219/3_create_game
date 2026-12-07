@@ -10,6 +10,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Animation/PlayerAnimationManager.h"
 #include "Animation/PlayerAnimationMoveManager.h"
+#include "Player/PlayerITemEffect.h"
 #include "PlayerActor.generated.h"
 
 UCLASS()
@@ -56,12 +57,17 @@ protected:
 	//移動管理
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Manager")
 	TObjectPtr<UPlayerAnimationMoveManager> m_AnimMoveManager;
+	//アイテム効果管理クラス
+	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category = "Manager",
+		meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UPlayerItemEffect> m_ItemEffectManager;
 
 public:
 	//取得関数
 	int32 GetCurrentHP() const { return m_CurrentHP; };
 	int32 GetMoney() const { return m_Money; };
 	int32 GetMaxHP() const { return m_MaxHP; };
+
 	//プレイヤーのアニメーションマネジャー
 	UPlayerAnimationManager* GetAnimationManager() const
 	{ return m_AnimationManager;}
@@ -71,13 +77,20 @@ public:
 	//移動管理取得
 	UPlayerAnimationMoveManager* GetMovementAnimManager() const
 	{return m_AnimMoveManager;	}
+	//アイテム効果マネージャー取得関数
+	UPlayerItemEffect* GetItemEffectManager() const
+	{return m_ItemEffectManager;}
 
 	//ダメージ関数
 	void ApplyDamage(int32 _Damage);
 	//お金の増減関数
 	void ChangeMoney(int32 _Amount);
+	//回復関数
+	void HealHP(int32 _Amount);
 	//サイコロの処理関数
 	int32 DiceProcess();
+	//アイテムの使用
+	bool UseItem(UItemData* _Item);
 	//ベット可否
 	bool CanBet() const { return m_Money >= Constant::m_Bet_Value; };
     //コインの支払い

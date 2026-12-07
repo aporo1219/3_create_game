@@ -43,6 +43,8 @@ private:
 	int32 m_Defense{ 0 };
 	//ƒK[ƒh‚µ‚Ä‚¢‚é‚©
 	bool m_IsGuard{ false };
+	//–hŒä”{—¦
+	float m_GuardDamageRate{ 0.5f };
 
 public:	
 	//æ“¾ŠÖ”

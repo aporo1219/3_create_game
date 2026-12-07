@@ -3,6 +3,9 @@
 
 #include "UI/BattleUI.h"
 #include "Components/TextBlock.h"
+#include "Components/Image.h"
+#include "Engine/Texture2D.h"
+#include "TimerManager.h"
 
 /// <summary>
 /// プレイヤーのHPテキストを更新処理関数
@@ -41,12 +44,7 @@ void UBattleUI::UpdateEnemyHP(int32 _CurrentHP, int32 _MaxHP)
 /// <param name="_MaxHP"></param>
 void UBattleUI::UpdateDiceValue(int32 _DiceValue)
 {
-	if (m_DiceValueText)
-		m_DiceValueText->SetText(
-			FText::FromString(
-				FString::Printf(TEXT("DiceValue : %d"),
-					_DiceValue))
-		);
+	StartDiceRoll(_DiceValue);
 }
 
 /// <summary>
@@ -119,4 +117,111 @@ void UBattleUI::ControlBetlButtons(bool _IsEnable)
 
 	if (m_ButtonNotBet)
 		m_ButtonNotBet->SetIsEnabled(_IsEnable);
+}
+
+/// <summary>
+/// サイコロの振りはじめ関数
+/// </summary>
+/// <param name="_DiceValue"></param>
+void UBattleUI::StartDiceRoll(int32 _DiceValue)
+{
+	if (!m_DiceImage || !GetWorld())
+		return;
+
+	//前回の演出がある場合停止
+	GetWorld()->GetTimerManager().ClearTimer(m_DiceRollTimer);
+
+    //最終出目を保存
+	m_FinalDiceValue = FMath::Clamp(
+		_DiceValue, Constant::m_MIN_DICE,
+		Constant::m_MAX_DICE);
+
+	//初期化
+	m_DiceRollCount = 0;
+
+	//回転角度をリセット
+	m_DiceImage->SetRenderTransformAngle(0.0f);
+
+	//タイマー開始
+	GetWorld()->GetTimerManager().SetTimer(
+		m_DiceRollTimer,
+		this,
+		&UBattleUI::UpdateDiceRoll,
+		m_DICE_ROLL_TIME,
+		true
+	);
+}
+
+/// <summary>
+/// サイコロのアニメーション
+/// </summary>
+void UBattleUI::UpdateDiceRoll()
+{
+	if (!m_DiceImage || !GetWorld())
+		return;
+
+	m_DiceRollCount++;
+
+	//回転中はランダムな目を出す
+	if (m_DiceRollCount < m_DICE_ANIM_TIME)
+	{
+		int32 l_RandomValue = FMath::RandRange(Constant::m_MIN_DICE, Constant::m_MAX_DICE);
+
+		SetDiceImage(l_RandomValue);
+
+		//画像を回転
+		float l_Angle = m_DiceRollCount * m_DICE_ANIM_ANGLE;
+
+		m_DiceImage->SetRenderTransformAngle(l_Angle);
+	}
+	else
+	{
+		//タイマー停止
+		GetWorld()->GetTimerManager().ClearTimer(m_DiceRollTimer);
+
+		//最終的な出目を表示
+		SetDiceImage(m_FinalDiceValue);
+
+		//回転を戻す
+		m_DiceImage->SetRenderTransformAngle(0.0f);
+	
+	}
+}
+
+/// <summary>
+/// サイコロの画像セット関数
+/// </summary>
+/// <param name="_DiceValue"></param>
+void UBattleUI::SetDiceImage(int32 _DiceValue)
+{
+	if (!m_DiceImage)
+		return;
+
+	//出目の範囲チェック
+	if (_DiceValue < Constant::m_MIN_DICE || _DiceValue > Constant::m_MAX_DICE)
+		return;
+
+	//テクスチャーの配列要素数チェック
+	if (m_DiceTextures.Num() < Constant::m_MAX_DICE)
+		return;
+
+	UTexture2D* l_Texture = m_DiceTextures[_DiceValue - m_DICE_VALUE_ADJUSTMENT];
+
+	if (!l_Texture)
+		return;
+	m_DiceImage->SetBrushFromTexture(l_Texture);
+}
+
+/// <summary>
+/// サイコロ回転ストップ関数
+/// </summary>
+void UBattleUI::StopDiceRoll()
+{
+	if (GetWorld())
+		GetWorld()->GetTimerManager().
+		ClearTimer(m_DiceRollTimer);
+
+	//回転リセット
+	if (m_DiceImage)
+		m_DiceImage->SetRenderTransformAngle(0.0f);
 }

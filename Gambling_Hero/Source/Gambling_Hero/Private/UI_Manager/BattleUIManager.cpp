@@ -158,3 +158,14 @@ void UBattleUIManager::SetVisibility(EBattleResult _Result)
 		);
 	}
 }
+
+/// <summary>
+/// サイコロ演出停止関数
+/// </summary>
+void UBattleUIManager::StopDiceRoll()
+{
+	if (!m_BattleWidget)
+		return;
+
+	m_BattleWidget->StopDiceRoll();
+}

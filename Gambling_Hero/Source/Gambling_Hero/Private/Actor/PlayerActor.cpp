@@ -36,6 +36,12 @@ APlayerActor::APlayerActor()
 		CreateDefaultSubobject<UPlayerAnimationMoveManager>(
 			TEXT("AnimMoveManager")
 		);
+
+	m_ItemEffectManager =
+		CreateDefaultSubobject<UPlayerItemEffect>(
+			TEXT("PlayerItemEffect")
+		);
+
 }
 
 // Called when the game starts or when spawned
@@ -84,6 +90,21 @@ void APlayerActor::ApplyDamage(int32 _Damage)
 		//アニメーション再生
 		m_AnimationManager->PlayDeathAnim(m_PlayerMesh);
 	}
+}
+
+/// <summary>
+/// 体力の回復
+/// </summary>
+/// <param name="_Amount"></param>
+void APlayerActor::HealHP(int32 _Amount)
+{
+	if (_Amount <= 0)
+		return;
+
+	m_CurrentHP = FMath::Clamp(
+		m_CurrentHP + _Amount,
+		0,
+		m_MaxHP);
 }
 
 /// <summary>
@@ -145,6 +166,34 @@ int32 APlayerActor::DiceProcess()
 	);
 
 	return l_Result;
+}
+
+/// <summary>
+/// アイテムの使用可否
+/// </summary>
+/// <param name="_Item"></param>
+/// <returns></returns>
+bool APlayerActor::UseItem(UItemData* _Item)
+{
+	if (!_Item || !m_ItemInventory || !m_ItemEffectManager)
+		return false;
+
+	if (m_ItemInventory->GetItemNum(_Item) <= 0)
+		return false;
+
+	// アイテムを消費
+	if (!m_ItemInventory->UsingItem(_Item))
+		return false;
+
+	// アイテム効果を実行
+	if (!m_ItemEffectManager->ExecuteItemEffect(_Item))
+	{
+		// 効果実行に失敗した場合は所持数を戻す
+		m_ItemInventory->AddItem(_Item);
+		return false;
+	}
+
+	return true;
 }
 
 /// <summary>

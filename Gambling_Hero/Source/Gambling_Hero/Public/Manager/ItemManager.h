@@ -46,6 +46,8 @@ protected:
 public:
 	//ゲット関数
 	int32 GetItemNum(UItemData* _Item) const;
+	//所持アイテム一覧取得
+	const TArray<FCItemInventInf>& GetItemList() const { return m_ItemList; };
 
 	//アイテムの追加(必ずアイテムは1増えるため引数の段階で1をデフォルト化している)
 	void AddItem(UItemData* _Data, int32 _Count = 1);

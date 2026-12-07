@@ -6,6 +6,7 @@
 #include "UObject/NoExportTypes.h"
 #include "UI/BattleUI.h"
 #include "UI/ResultUI.h"
+#include "Actor/PlayerActor.h"
 #include "BattleUIManager.generated.h"
 
 /**
@@ -41,8 +42,17 @@ public:
 	void HideBattleUI();
 	//バトルUIを制御する関数
 	void SetVisibility(EBattleResult _Result);
+	//サイコロ演出停止
+	void StopDiceRoll();
+	//インベントリの初期表示
+	void InitItemInventory(APlayerActor* _Player);
+	//インベントリ更新
+	void UpdateItemInventory();
 private:
 	//操作対象ウィジェット
 	UPROPERTY()
 	TObjectPtr<UBattleUI> m_BattleWidget;
+	//アイテム使用対象のプレイヤー
+	UPROPERTY()
+	TObjectPtr<APlayerActor> m_Player;
 };

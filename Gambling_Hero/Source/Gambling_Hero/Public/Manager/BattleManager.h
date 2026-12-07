@@ -112,6 +112,8 @@ public:
 	void OnPlayerMoveCompleted();
 	//プレイヤーの行動の確定
 	void ConfirmedPlayerAction();
+	//アイテム補正値リセット関数
+	void ResetItemEffectBonus();
 	//戦闘UIの表示更新関数
 	void UpdateBattleUI();
 	//UIマネージャー設定関数
