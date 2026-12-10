@@ -213,7 +213,20 @@ void AGamePlayerController::ExecuteMapEvent(EMapMassType _MassType,
 		}
 
 		break;
+
+		//宝箱マス
+	case EMapMassType::TREASURE:
+		//マップUIを非表示
+		HideMapUI();
+
+		//カメラ切り換え
+		ChangeCamera(ECameraType::TREASURE);
+
+		break;
 	}
+
+	
+
 }
 
 /// <summary>
@@ -250,6 +263,12 @@ void AGamePlayerController::ChangeCamera(ECameraType _Type)
 		break;
 
 	case ECameraType::BATTLE:
+
+		l_CameraLoc = FVector(0.0f, -650.0f, 700.0f);
+		l_CameraRot = FRotator(-40.0f, 35.0f, 0.0f);
+		break;
+
+	case ECameraType::TREASURE:
 
 		l_CameraLoc = FVector(0.0f, -650.0f, 700.0f);
 		l_CameraRot = FRotator(-40.0f, 35.0f, 0.0f);

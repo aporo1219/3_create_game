@@ -15,6 +15,10 @@
 #include "GamePlayerController.generated.h"
 
 class UUSerWidget;
+class UChestUI;
+class UChestBox;
+class APlayerActor;
+
 /**
  * 
  */
@@ -45,6 +49,9 @@ private:
 	//リザルトUIウィジェットクラス
 	UPROPERTY(EditDefaultsOnly,Category = "UI")
 	TSubclassOf<UResultUI> m_ResultWidgetClass;
+	//宝箱UIウィジェットクラス
+	UPROPERTY(EditDefaultsOnly,Category = "UI")
+	TSubclassOf<UChestUI> m_ChestWidgetClass;
 	//生成したバトルUIウィジェット
 	UPROPERTY()
 	TObjectPtr<UBattleUI> m_BattleWidget;
@@ -54,13 +61,21 @@ private:
 	//生成したリザルトUIウィジェット
 	UPROPERTY()
 	TObjectPtr<UResultUI> m_ResultlWidget;
+	//生成した宝箱UIウィジェットクラス
+	UPROPERTY()
+	TObjectPtr<UChestUI>m_ChestWidget;
 	//UI管理クラス
 	UPROPERTY()
 	TObjectPtr<UBattleUIManager> m_BattleUIManager;
 	//カメラオブジェクト
 	UPROPERTY()
 	TObjectPtr<ACameraActor> m_Camera;
-
+	//宝箱報酬データ
+	UPROPERTY(EditDefaultsOnly, Category = "Treasure")
+	TObjectPtr<UChestBox> m_ChestData;
+	//アイテムを受け取るプレイヤー
+	UPROPERTY()
+	TObjectPtr<APlayerActor> m_Player;
 public:
 	//UIのボタンから呼び出し
 	UFUNCTION(BlueprintCallable,Category ="UI")

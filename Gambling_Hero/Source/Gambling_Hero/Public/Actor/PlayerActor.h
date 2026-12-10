@@ -77,6 +77,9 @@ public:
 	//移動管理取得
 	UPlayerAnimationMoveManager* GetMovementAnimManager() const
 	{return m_AnimMoveManager;	}
+	//アイテムマネージャー取得
+	UItemManager* GetItemInventory() const 
+	{return m_ItemInventory;}
 	//アイテム効果マネージャー取得関数
 	UPlayerItemEffect* GetItemEffectManager() const
 	{return m_ItemEffectManager;}

@@ -12,6 +12,9 @@ class UTextBlock;
 class UImage;
 class UTexter2D;
 class UScrollBox;
+class UItemSlotUI;
+class APlayerActor;
+
 /**
  * 
  */
@@ -53,6 +56,9 @@ protected:
 	//アイテムインベントリ
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UScrollBox> m_ItemScrollBox;
+	//アイテム枠widget
+	UPROPERTY(EditDefaultsOnly,Category = "Item")
+	TSubclassOf<UItemSlotUI> m_ItemSlotClass;
 
 private:
 	int32 m_DiceRollCount{ 0 };
@@ -61,6 +67,10 @@ private:
 	const int32 m_DICE_VALUE_ADJUSTMENT{ 1 };
 	const int32 m_DICE_ANIM_TIME{ 12 };
 	const float m_DICE_ANIM_ANGLE{ 90.0f };
+	//インベントリを表示するプレイヤー
+	UPROPERTY()
+	TObjectPtr<APlayerActor> m_Player;
+
 public:
 	//プレイヤーHP更新関数
 	UFUNCTION(BlueprintCallable,Category = "Battle_UI")
@@ -96,4 +106,10 @@ public:
 	void SetDiceImage(int32 _DiceValue);
 	UFUNCTION(BlueprintCallable,Category = "Battle_UI")
 	void StopDiceRoll();
+
+	//アイテムのスロット関数
+	//初期化関数
+	void InitItemInventory(APlayerActor* _Player);
+	//アイテムインベントリー更新関数
+	void UpdateItemInventory();
 };

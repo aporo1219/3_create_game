@@ -4,7 +4,11 @@
 #include "UI/BattleUI.h"
 #include "Components/TextBlock.h"
 #include "Components/Image.h"
+#include "Components/ScrollBox.h"
 #include "Engine/Texture2D.h"
+#include "UI/ItemSlotUI.h"
+#include "Actor/PlayerActor.h"
+#include "Manager/ItemManager.h"
 #include "TimerManager.h"
 
 /// <summary>
@@ -224,4 +228,90 @@ void UBattleUI::StopDiceRoll()
 	//回転リセット
 	if (m_DiceImage)
 		m_DiceImage->SetRenderTransformAngle(0.0f);
+}
+
+/// <summary>
+///	アイテムインベントリー初期化
+/// </summary>
+/// <param name="_Player"></param>
+void UBattleUI::InitItemInventory(APlayerActor* _Player)
+{
+	if (!_Player || !m_ItemScrollBox)
+		return;
+
+	m_Player = _Player;
+
+	UpdateItemInventory();
+}
+
+/// <summary>
+/// アイテムインベントリーの更新関数
+/// </summary>
+void UBattleUI::UpdateItemInventory()
+{
+	UE_LOG(LogTemp, Warning, TEXT("UpdateItemInventory Called"));
+
+	if (!m_Player)
+	{
+		UE_LOG(LogTemp, Error, TEXT("Player is NULL"));
+		return;
+	}
+
+	if (!m_ItemScrollBox)
+	{
+		UE_LOG(LogTemp, Error, TEXT("ItemScrollBox is NULL"));
+		return;
+	}
+
+	if (!m_ItemSlotClass)
+	{
+		UE_LOG(LogTemp, Error, TEXT("ItemSlotClass is NULL"));
+		return;
+	}
+
+	UItemManager* l_ItemManager =
+		m_Player->GetItemInventory();
+
+	if (!l_ItemManager)
+	{
+		UE_LOG(LogTemp, Error, TEXT("ItemManager is NULL"));
+		return;
+	}
+
+	const TArray<FCItemInventInf>& l_ItemList =
+		l_ItemManager->GetItemList();
+
+	UE_LOG(LogTemp, Warning,
+		TEXT("ItemList Num : %d"), l_ItemList.Num());
+
+	m_ItemScrollBox->ClearChildren();
+
+	for (const FCItemInventInf& l_ItemInfo : l_ItemList)
+	{
+		if (!l_ItemInfo.s_ItemData || l_ItemInfo.s_ItemNum <= 0)
+			continue;
+
+		UItemSlotUI* l_ItemSlot =
+			CreateWidget<UItemSlotUI>(
+				GetOwningPlayer(),
+				m_ItemSlotClass
+			);
+
+		if (!l_ItemSlot)
+		{
+			UE_LOG(LogTemp, Error, TEXT("ItemSlot Create Failed"));
+			continue;
+		}
+
+		l_ItemSlot->InitItem(
+			l_ItemInfo.s_ItemData,
+			l_ItemInfo.s_ItemNum,
+			m_Player
+		);
+
+		m_ItemScrollBox->AddChild(l_ItemSlot);
+
+		UE_LOG(LogTemp, Warning, TEXT("ItemSlot Added"));
+	}
+
 }

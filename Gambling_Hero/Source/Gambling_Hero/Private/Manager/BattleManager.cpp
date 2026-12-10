@@ -176,6 +176,10 @@ void ABattleManager::StartBattle(int32 _EnemyNum)
 	//アイテム使用時の効果リセット
 	ResetItemEffectBonus();
 
+	//アイテムインベントリ初期化
+	if (m_BattleUIManager)
+		m_BattleUIManager->InitItemInventory(m_Player);
+
 	UpdateBattleUI();
 
 
@@ -593,4 +597,27 @@ void ABattleManager::ShowResult(EBattleResult _Result)
 {
 	if (m_ResultManager)
 		m_ResultManager->ShowResult(_Result);
+}
+
+/// <summary>
+/// アイテムインベントリ初期化
+/// </summary>
+/// <param name="_Player"></param>
+void UBattleUIManager::InitItemInventory(APlayerActor* _Player)
+{
+	if (!m_BattleWidget || !_Player)
+		return;
+
+	m_BattleWidget->InitItemInventory(_Player);
+}
+
+/// <summary>
+/// アイテムインベントリ更新
+/// </summary>
+void UBattleUIManager::UpdateItemInventory()
+{
+	if (!m_BattleWidget)
+		return;
+
+	m_BattleWidget->UpdateItemInventory();
 }

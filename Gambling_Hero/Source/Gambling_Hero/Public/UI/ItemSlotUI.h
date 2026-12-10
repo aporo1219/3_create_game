@@ -41,6 +41,8 @@ class GAMBLING_HERO_API UItemSlotUI : public UUserWidget
 
 protected:
 	virtual void NativeConstruct() override;
+	
 	//アイテム使用処理
+	UFUNCTION()
 	void OnItemButtonClicked();
 };
