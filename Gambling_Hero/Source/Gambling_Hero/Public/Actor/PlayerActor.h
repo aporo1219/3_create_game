@@ -13,6 +13,8 @@
 #include "Player/PlayerITemEffect.h"
 #include "PlayerActor.generated.h"
 
+class UPlayerData;
+
 UCLASS()
 class GAMBLING_HERO_API APlayerActor : public AActor
 {
@@ -61,7 +63,10 @@ protected:
 	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category = "Manager",
 		meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UPlayerItemEffect> m_ItemEffectManager;
-
+	//プレイヤーデータ
+	  // プレイヤーデータ
+	UPROPERTY()
+	TObjectPtr<UPlayerData> m_PlayerData;
 public:
 	//取得関数
 	int32 GetCurrentHP() const { return m_CurrentHP; };

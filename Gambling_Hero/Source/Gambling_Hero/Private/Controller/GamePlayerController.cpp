@@ -63,6 +63,10 @@ void AGamePlayerController::BeginPlay()
 		m_ResultWidgetClass
 	);
 	
+	m_ChestWidget = CreateWidget<UChestUI>(
+		this,
+		m_ChestWidgetClass
+	);
 
 	if (m_MapWidget)
 	{ 
@@ -78,6 +82,18 @@ void AGamePlayerController::BeginPlay()
 
 		// ResultManagerにUIを渡す
 		m_ResultManager->SetResultUI(m_ResultlWidget);
+	}
+
+	if (m_ChestWidget)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("ChestWidget Create Success"));
+
+		m_ChestWidget->AddToViewport(Constant::m_UI_PRI);
+		m_ChestWidget->SetVisibility(ESlateVisibility::Collapsed);
+	}
+	else
+	{
+		UE_LOG(LogTemp, Error, TEXT("ChestWidget Create Failed"));
 	}
 
 	//UIマネジャーも追加
@@ -216,12 +232,42 @@ void AGamePlayerController::ExecuteMapEvent(EMapMassType _MassType,
 
 		//宝箱マス
 	case EMapMassType::TREASURE:
-		//マップUIを非表示
-		HideMapUI();
+		UE_LOG(LogTemp, Warning, TEXT("TREASURE Event Called"));
 
-		//カメラ切り換え
+		HideMapUI();
 		ChangeCamera(ECameraType::TREASURE);
 
+		if (!m_BattleManager)
+		{
+			UE_LOG(LogTemp, Error, TEXT("BattleManager is Null"));
+			return;
+		}
+
+		if (!m_ChestWidget)
+		{
+			UE_LOG(LogTemp, Error, TEXT("ChestWidget is Null"));
+			return;
+		}
+
+		m_Player = m_BattleManager->GetPlayer();
+
+		if (!m_Player)
+		{
+			UE_LOG(LogTemp, Error, TEXT("Player is Null"));
+			return;
+		}
+
+		if (!m_ChestData)
+		{
+			UE_LOG(LogTemp, Error, TEXT("ChestData is Null"));
+			return;
+		}
+
+		m_ChestWidget->InitChest(m_ChestData, m_Player);
+
+		m_ChestWidget->SetVisibility(ESlateVisibility::Visible);
+
+		UE_LOG(LogTemp, Warning, TEXT("ChestWidget Visible"));
 		break;
 	}
 

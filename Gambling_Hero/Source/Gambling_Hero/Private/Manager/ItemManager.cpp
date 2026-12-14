@@ -46,8 +46,11 @@ void UItemManager::AddItem(UItemData* _Item, int32 _Count)
 		return;
 	}
 
+	TArray<FCItemInventInf>& l_ItemList =
+		m_PlayerData->GetItemList();
+
 	//同じアイテムの個数を増やす
-	for (FCItemInventInf& l_Invent : m_ItemList)
+	for (FCItemInventInf& l_Invent : l_ItemList)
 	{
 		if (l_Invent.s_ItemData == _Item)
 		{
@@ -61,7 +64,7 @@ void UItemManager::AddItem(UItemData* _Item, int32 _Count)
 	l_NewItem.s_ItemData = _Item;
 	l_NewItem.s_ItemNum = _Count;
 	//入手したアイテムをインベントリに追加
-	m_ItemList.Add(l_NewItem);
+	l_ItemList.Add(l_NewItem);
 }
 
 /// <summary>
@@ -78,23 +81,27 @@ bool UItemManager::UsingItem(UItemData* _Item)
 		return false;
 	}
 
+	TArray<FCItemInventInf>& l_ItemList =
+		m_PlayerData->GetItemList();
+
+
     //アイテムを使用時にアイテムリストの数を減らす
-	for (int32 i = 0; i < m_ItemList.Num(); ++i)
+	for (int32 i = 0; i < l_ItemList.Num(); ++i)
 	{
-		if (m_ItemList[i].s_ItemData == _Item &&
-			m_ItemList[i].s_ItemNum > 0)
+		if (l_ItemList[i].s_ItemData == _Item &&
+			l_ItemList[i].s_ItemNum > 0)
 		{
 			//使用したアイテムが0じゃない場合
 
 			//個数を減らす
-			--m_ItemList[i].s_ItemNum;
+			--l_ItemList[i].s_ItemNum;
 
-			if (m_ItemList[i].s_ItemNum == 0)
+			if (l_ItemList[i].s_ItemNum == 0)
 			{
 				//アイテムの個数が0の場合
 
 				//そのアイテムをリストから削除
-				m_ItemList.RemoveAt(i);
+				l_ItemList.RemoveAt(i);
 			}
 
 			return true;
@@ -111,8 +118,11 @@ bool UItemManager::UsingItem(UItemData* _Item)
 /// <returns></returns>
 int32 UItemManager::GetItemNum(UItemData* _Item)const
 {
+	TArray<FCItemInventInf>& l_ItemList =
+		m_PlayerData->GetItemList();
+
 	//アイテムリストを見て対象のアイテムの所持数を返す
-	for (const FCItemInventInf& l_Invent : m_ItemList)
+	for (const FCItemInventInf& l_Invent : l_ItemList)
 	{
 		if (l_Invent.s_ItemData == _Item)
 		{
@@ -121,4 +131,16 @@ int32 UItemManager::GetItemNum(UItemData* _Item)const
 	}
 
 	return 0;
+}
+
+/// <summary>
+/// プレイヤーセット関数
+/// </summary>
+/// <param name="_Data"></param>
+void UItemManager::SetPlayerData(UPlayerData* _PlayerData)
+{
+	if (!_PlayerData)
+		return;
+
+	m_PlayerData = _PlayerData;
 }

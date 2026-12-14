@@ -9,14 +9,14 @@
 #include "Manager/ResultManager.h"
 #include "UI_Manager/BattleUIManager.h"
 #include "UI/MapUI.h"
+#include "UI/ChestUI.h"
+#include "Data/ChestBox.h"
 #include "Other/Constant.h"
 #include "Other/CameraType.h"
 #include "Camera/CameraActor.h"
 #include "GamePlayerController.generated.h"
 
 class UUSerWidget;
-class UChestUI;
-class UChestBox;
 class APlayerActor;
 
 /**

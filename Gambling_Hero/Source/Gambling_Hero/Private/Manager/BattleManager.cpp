@@ -18,11 +18,6 @@ void ABattleManager::BeginPlay()
 {
 	Super::BeginPlay();
 
-	//スポナーがあるかチェック
-	if (!m_EnemySpawner)
-		return;
-
-	
 	m_PlayerSpawner = Cast<APlayerSpawner>(
 		UGameplayStatics::GetActorOfClass(
 			GetWorld(),
@@ -39,6 +34,12 @@ void ABattleManager::BeginPlay()
 		NewObject<UPlayerActionManager>(this);
 
 	if (!m_PlayerActionManager)
+		return;
+
+	//ゲーム開始時にプレイヤー生成
+	m_Player = m_PlayerSpawner->Spawn();
+
+	if (!m_Player)
 		return;
 }
 
@@ -168,10 +169,6 @@ void ABattleManager::StartBattle(int32 _EnemyNum)
 
 	if (!m_Enemy)
 		return;
-
-	//プレイヤーの生成
-	if (m_PlayerSpawner)
-		m_Player = m_PlayerSpawner->Spawn();
 
 	//アイテム使用時の効果リセット
 	ResetItemEffectBonus();
@@ -402,7 +399,6 @@ void ABattleManager::OnPlayerMoveCompleted()
 	//攻撃アニメーション終了待ち
 	m_IsWaitAttack = true;
 }
-
 
 /// <summary>
 /// プレイヤーターン終わり

@@ -100,7 +100,9 @@ public:
 	EBattleState GetBattleState() const { return m_BattleState; };
 	bool GetIsBattle() const { return m_IsBattle; };
 	int32 GetTurnCount() const { return m_TurnCount; };
-	
+	APlayerActor* GetPlayer() const { return m_Player; };
+
+	//プレイヤー初期化関数
 	//戦闘開始
 	void StartBattle(int32 _EnemyNum);
 	//UIのボタンを受け付け、行動開始関数

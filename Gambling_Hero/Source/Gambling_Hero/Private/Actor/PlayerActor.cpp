@@ -2,6 +2,8 @@
 
 
 #include "Actor/PlayerActor.h"
+#include "Data/PlayerData.h"
+#include "Instance/MyGameInstance.h"
 
 // Sets default values
 APlayerActor::APlayerActor()
@@ -49,6 +51,36 @@ void APlayerActor::BeginPlay()
 {
 	Super::BeginPlay();
 
+	// GameInstanceを取得
+	UMyGameInstance* l_GameInstance =
+		Cast<UMyGameInstance>(
+			GetGameInstance()
+		);
+
+	if (!l_GameInstance)
+	{
+		UE_LOG(LogTemp, Error, TEXT("No_GamblingGameInstance"));
+		return;
+	}
+
+	m_PlayerData = l_GameInstance->GetPlayerData();
+
+	if (!m_PlayerData)
+	{
+		UE_LOG(LogTemp, Error, TEXT("No_PlayerData"));
+		return;
+	}
+
+	// Managerに設定
+	m_ItemInventory->SetPlayerData(m_PlayerData);
+	m_DiceInventory->SetPlayerData(m_PlayerData);
+
+	// HP・コインを反映
+	m_MaxHP = m_PlayerData->GetMaxHP();
+	m_CurrentHP = m_PlayerData->GetCurrentHP();
+	m_Money = m_PlayerData->GetCoin();
+
+	// サイコロ処理
 	DiceProcess();
 	
 }
@@ -70,20 +102,10 @@ void APlayerActor::ApplyDamage(int32 _Damage)
 	if (_Damage <= 0)
 		return;
 
-	//HPを減らす(0になるまで)
-	m_CurrentHP = FMath::Clamp(
-		m_CurrentHP - _Damage,
-		0,
-		m_MaxHP
-	);
+	m_PlayerData->ChangeHP(-_Damage);
 
-	UE_LOG(
-		LogTemp,
-		Warning,
-		TEXT("PlayerHP: %d / %d"),
-		m_CurrentHP,
-		m_MaxHP
-	);
+	//HPを減らす(0になるまで)
+	m_CurrentHP = m_PlayerData->GetCurrentHP();
 
 	if (m_CurrentHP <= 0)
 	{
@@ -101,10 +123,9 @@ void APlayerActor::HealHP(int32 _Amount)
 	if (_Amount <= 0)
 		return;
 
-	m_CurrentHP = FMath::Clamp(
-		m_CurrentHP + _Amount,
-		0,
-		m_MaxHP);
+	m_PlayerData->ChangeHP(_Amount);
+
+	m_CurrentHP = m_PlayerData->GetCurrentHP();
 }
 
 /// <summary>
@@ -113,8 +134,14 @@ void APlayerActor::HealHP(int32 _Amount)
 /// <param name="_Amount">量</param>
 void APlayerActor::ChangeMoney(int32 _Amount)
 {
+
+	if (!m_PlayerData)
+		return;
+
 	//お金を増やす、減らす
-	m_Money = FMath::Max(0, m_Money + _Amount);
+	m_PlayerData->ChangeCoin(_Amount);
+
+	m_Money = m_PlayerData->GetCoin();
 
 	UE_LOG(
 		LogTemp,
@@ -203,13 +230,15 @@ bool APlayerActor::UseItem(UItemData* _Item)
 /// <returns>可否</returns>
 bool APlayerActor::PayMoney(int32 _Amount)
 {
-	if (_Amount <= 0 || m_Money < _Amount)
-	{
-		//お金がベット量よりも小さく,量が0以下ならばできない
+	if (_Amount <= 0 || !m_PlayerData)
 		return false;
-	}
 
-	//所持金を減らす
-	m_Money -= _Amount;
+	if (m_PlayerData->GetCoin() < _Amount)
+		return false;
+
+	m_PlayerData->ChangeCoin(-_Amount);
+
+	m_Money = m_PlayerData->GetCoin();
+
 	return true;
 }

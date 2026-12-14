@@ -22,6 +22,8 @@ public:
 	static constexpr int32 m_MIN_DICE{ 1 };
 	//サイコ最大
 	static constexpr int32 m_MAX_DICE{ 6 };
+	//最初のコイン数
+	static constexpr int32 m_INIT_COIN{ 100 };
 	//ベット額
 	static constexpr int32 m_Bet_Value{ 10 };
 	//UIのpri

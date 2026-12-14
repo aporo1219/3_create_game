@@ -45,13 +45,17 @@ void UDiseManager::AddDice(UDiceData* _Dice)
 		return;
 	}
 
-	//サイコロリストにサイコロの追加
-	m_DiceList.Add(_Dice);
+	TArray<TObjectPtr<UDiceData>>& l_DiceList =
+		m_PlayerData->GetDiceList();
 
-	//使っているサイコロがなかったら装備
-	if (!m_UsingDice)
+	if (l_DiceList.Contains(_Dice))
+		return;
+
+	l_DiceList.Add(_Dice);
+
+	if (!m_PlayerData->GetUsingDice())
 	{
-		m_UsingDice = _Dice;
+		m_PlayerData->SetUsingDice(_Dice);
 	}
 }
 
@@ -67,9 +71,22 @@ void UDiseManager::ChangeDice(UDiceData* _Dice)
 		return;
 	}
 
-	//引数のサイコロデータがあるかのチェック
-	if (m_DiceList.Contains(_Dice))
+	TArray<TObjectPtr<UDiceData>>& l_DiceList =
+		m_PlayerData->GetDiceList();
+
+	if (l_DiceList.Contains(_Dice))
 	{
-		m_UsingDice = _Dice;
+		m_PlayerData->SetUsingDice(_Dice);
 	}
+}
+
+/// <summary>
+/// プレイヤーデータの設定
+/// </summary>
+void UDiseManager::SetPlayerData(UPlayerData* _PlayerData)
+{
+	if (!_PlayerData)
+		return;
+
+	m_PlayerData = _PlayerData;
 }

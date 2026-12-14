@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "Data/DiceData.h"
+#include "Data/PlayerData.h"
 #include "DiseManager.generated.h"
 
 
@@ -32,13 +33,23 @@ protected:
 	//使用しているサイコロ
 	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category = "Dice")
 	TObjectPtr<UDiceData> m_UsingDice;
+    //プレイヤーデータ
+	UPROPERTY()
+	TObjectPtr<UPlayerData> m_PlayerData;
 
 public:
 	//取得関数
-	UDiceData* GetUsingDice() const { return m_UsingDice; };
+	UDiceData* GetUsingDice() const
+	{
+		return m_PlayerData ? m_PlayerData->GetUsingDice() : nullptr;
+	}
+
 
 	//サイコロの追加
 	void AddDice(UDiceData* _Dice);
 	//サイコロの変更
 	void ChangeDice(UDiceData* _Dice);
+
+	// プレイヤーデータの設定
+	void SetPlayerData(UPlayerData* _PlayerData);
 };

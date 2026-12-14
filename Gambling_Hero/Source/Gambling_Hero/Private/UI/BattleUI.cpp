@@ -278,10 +278,10 @@ void UBattleUI::UpdateItemInventory()
 		return;
 	}
 
-	const TArray<FCItemInventInf>& l_ItemList =
-		l_ItemManager->GetItemList();
+	/*const TArray<FCItemInventInf>& l_ItemList =
+		l_ItemManager->GetItemList();*/
 
-	UE_LOG(LogTemp, Warning,
+	/*UE_LOG(LogTemp, Warning,
 		TEXT("ItemList Num : %d"), l_ItemList.Num());
 
 	m_ItemScrollBox->ClearChildren();
@@ -312,6 +312,6 @@ void UBattleUI::UpdateItemInventory()
 		m_ItemScrollBox->AddChild(l_ItemSlot);
 
 		UE_LOG(LogTemp, Warning, TEXT("ItemSlot Added"));
-	}
+	}*/
 
 }

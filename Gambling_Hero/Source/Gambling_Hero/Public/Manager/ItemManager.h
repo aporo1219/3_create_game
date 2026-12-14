@@ -5,22 +5,9 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "Data/ItemData.h"
+#include "Data/PlayerData.h"
 #include "ItemManager.generated.h"
 
-//所持アイテム情報クラス
-USTRUCT(BlueprintType)
-struct FCItemInventInf
-{
-	GENERATED_BODY()
-
-	//アイテムの種類
-	UPROPERTY(EditAnywhere,BlueprintReadOnly)
-	TObjectPtr<UItemData> s_ItemData = nullptr;
-	
-	//所持数
-	UPROPERTY(EditAnywhere,BlueprintReadOnly)
-	int32 s_ItemNum = 0;
-};
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class GAMBLING_HERO_API UItemManager : public UActorComponent
@@ -39,16 +26,15 @@ public:
 	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 protected:
-	//所持アイテム配列
-	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category = "Item")
-	TArray<FCItemInventInf> m_ItemList;
+	//プレイヤーデータ
+	UPROPERTY()
+	TObjectPtr<UPlayerData> m_PlayerData;
 
 public:
 	//ゲット関数
 	int32 GetItemNum(UItemData* _Item) const;
-	//所持アイテム一覧取得
-	const TArray<FCItemInventInf>& GetItemList() const { return m_ItemList; };
-
+	// プレイヤーデータの設定
+	void SetPlayerData(UPlayerData* _PlayerData);
 	//アイテムの追加(必ずアイテムは1増えるため引数の段階で1をデフォルト化している)
 	void AddItem(UItemData* _Data, int32 _Count = 1);
 	//アイテムの使用
