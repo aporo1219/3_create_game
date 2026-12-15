@@ -91,8 +91,13 @@ public:
 	void ExecuteMapEvent(EMapMassType _MassType,int32 _EnemyNum);
 	//マップUIの非表示
 	void HideMapUI();
+	//マップUIの表示
+	void ShowMapUI();
 	//カメラ切り換え
 	void ChangeCamera(ECameraType _Type);
 	//カメラの初期化
 	void InititalizeCamera();
+	//チェストUIを閉じる
+	UFUNCTION()
+	void CloseChestUI();
 };

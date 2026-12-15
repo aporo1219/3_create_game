@@ -86,14 +86,11 @@ void AGamePlayerController::BeginPlay()
 
 	if (m_ChestWidget)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("ChestWidget Create Success"));
-
 		m_ChestWidget->AddToViewport(Constant::m_UI_PRI);
 		m_ChestWidget->SetVisibility(ESlateVisibility::Collapsed);
-	}
-	else
-	{
-		UE_LOG(LogTemp, Error, TEXT("ChestWidget Create Failed"));
+
+		//Controllerを渡す
+		m_ChestWidget->SetPlayerController(this);
 	}
 
 	//UIマネジャーも追加
@@ -276,6 +273,19 @@ void AGamePlayerController::ExecuteMapEvent(EMapMassType _MassType,
 }
 
 /// <summary>
+/// マップUIを表示
+/// </summary>
+void AGamePlayerController::ShowMapUI()
+{
+	if (m_MapWidget)
+	{
+		m_MapWidget->SetVisibility(
+			ESlateVisibility::Visible
+		);
+	}
+}
+
+/// <summary>
 /// マップUIを非表示
 /// </summary>
 void AGamePlayerController::HideMapUI()
@@ -327,4 +337,22 @@ void AGamePlayerController::ChangeCamera(ECameraType _Type)
 
 	//カメラの切り換え
 	SetViewTargetWithBlend(m_Camera, Constant::m_CHANGE_CAMERA_SPEED);
+}
+
+/// <summary>
+/// 宝箱UIを閉じる関数
+/// </summary>
+void AGamePlayerController::CloseChestUI()
+{
+	//宝箱UIを非表示
+	if (m_ChestWidget)
+		m_ChestWidget->SetVisibility(
+			ESlateVisibility::Collapsed
+		);
+
+	//マップカメラに戻す
+	ChangeCamera(ECameraType::MAP);
+
+	//マップUIを再表示
+	ShowMapUI();
 }

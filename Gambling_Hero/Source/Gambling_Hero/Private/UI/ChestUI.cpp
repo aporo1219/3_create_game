@@ -9,6 +9,7 @@
 #include "Data/ItemData.h"
 #include "Actor/PlayerActor.h"
 #include "Manager/ItemManager.h"
+#include "Controller/GamePlayerController.h"
 
 void UChestUI::NativeConstruct()
 {
@@ -82,8 +83,10 @@ void UChestUI::OnOpenButtonClicked()
 /// </summary>
 void UChestUI::OnCloseButtonClicked()
 {
-    //Widgetを取り除く
-    RemoveFromParent();
+    if (m_PlayerController)
+       m_PlayerController->CloseChestUI();
+
+    SetVisibility(ESlateVisibility::Collapsed);
 }
 
 /// <summary>
@@ -115,4 +118,15 @@ void UChestUI::ShowReward(
 
     if (m_RewardDescriptionText)
         m_RewardDescriptionText->SetText(_Description);
+}
+
+/// <summary>
+/// ゲームプレイヤーコントローラセット関数
+/// </summary>
+/// <param name="_Controller"></param>
+void UChestUI::SetPlayerController(
+    AGamePlayerController* _Controller
+)
+{
+    m_PlayerController = _Controller;
 }

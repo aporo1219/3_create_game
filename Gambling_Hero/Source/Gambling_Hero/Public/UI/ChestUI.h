@@ -13,6 +13,7 @@ class UImage;
 class UItemData;
 class UChestBox;
 class APlayerActor;
+class AGamePlayerController;
 
 /**
  * 
@@ -49,6 +50,9 @@ protected:
     //プレイヤー
     UPROPERTY()
     TObjectPtr<APlayerActor> m_Player;
+    //プレイヤーコントローラー
+    UPROPERTY()
+    TObjectPtr<AGamePlayerController> m_PlayerController;
 
 private:
     const int m_ITEM_NUM{ 1 };
@@ -68,4 +72,6 @@ public:
     void InitChest(UChestBox* _Data, APlayerActor* _Player);
     //報酬を見せる
     void ShowReward(const FText& _Name, const FText& _Description);
+    //プレイヤーコントローラーセット関数
+    void SetPlayerController(AGamePlayerController* _Controller);
 };
