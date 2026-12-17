@@ -12,6 +12,7 @@ class UTextBlock;
 class UImage;
 class UTexter2D;
 class UScrollBox;
+class UProgressBar;
 class UItemSlotUI;
 class APlayerActor;
 
@@ -26,6 +27,10 @@ protected:
 	//UMGのTextBlockとC++を接続
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> m_PlayerHPText;
+	//プレイヤーのHPバー
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UProgressBar> m_PlayerHPBar;
+
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> m_EnemyHPText;
 	UPROPERTY(meta = (BindWidget))

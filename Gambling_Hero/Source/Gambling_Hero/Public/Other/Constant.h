@@ -14,6 +14,8 @@ public:
 	~Constant();
 
 public:
+	//Barの初期化
+	static constexpr float m_NORMARIZE_BAR{ 1.0f };
 	//ランダム用定数
 	static constexpr int32 m_RADOM{ 1 };
 	//サイコロ加算定数

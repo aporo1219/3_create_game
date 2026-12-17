@@ -1,16 +1,19 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 #pragma once
-
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
 #include "Manager/BattleManager.h"
 #include "Manager/MapManager.h"
 #include "Manager/ResultManager.h"
+#include "Manager/RestManager.h"
 #include "UI_Manager/BattleUIManager.h"
 #include "UI/MapUI.h"
 #include "UI/ChestUI.h"
+#include "UI/ShopUI.h"
+#include "UI/RestUI.h"
 #include "Data/ChestBox.h"
+#include "Data/ShopData.h"
 #include "Other/Constant.h"
 #include "Other/CameraType.h"
 #include "Camera/CameraActor.h"
@@ -18,6 +21,7 @@
 
 class UUSerWidget;
 class APlayerActor;
+class ARestSpawner;
 
 /**
  * 
@@ -40,6 +44,9 @@ private:
 	//リザルト管理クラス
 	UPROPERTY()
 	TObjectPtr<AResultManager> m_ResultManager;
+	//休憩所管理クラス
+	UPROPERTY()
+	TObjectPtr<URestManager> m_RestManager;
 	//バトルUIウィジェットクラス
 	UPROPERTY(EditDefaultsOnly,Category = "UI")
 	TSubclassOf<UUserWidget> m_BattleWidgetClass;
@@ -52,6 +59,12 @@ private:
 	//宝箱UIウィジェットクラス
 	UPROPERTY(EditDefaultsOnly,Category = "UI")
 	TSubclassOf<UChestUI> m_ChestWidgetClass;
+	//ショップUIウィジェットクラス
+	UPROPERTY(EditDefaultsOnly, Category = "UI")
+	TSubclassOf<UShopUI> m_ShopWidgetClass;
+	//休憩所UIウィジェットクラス
+	UPROPERTY(EditDefaultsOnly, Category = "UI")
+	TSubclassOf<URestUI> m_RestWidgetClass;
 	//生成したバトルUIウィジェット
 	UPROPERTY()
 	TObjectPtr<UBattleUI> m_BattleWidget;
@@ -64,6 +77,12 @@ private:
 	//生成した宝箱UIウィジェットクラス
 	UPROPERTY()
 	TObjectPtr<UChestUI>m_ChestWidget;
+	//生成したショップUIウィジェットクラス
+	UPROPERTY()
+	TObjectPtr<UShopUI>m_ShopWidget;
+	//生成した休憩所UIウィジェットクラス
+	UPROPERTY()
+	TObjectPtr<URestUI>m_RestWidget;
 	//UI管理クラス
 	UPROPERTY()
 	TObjectPtr<UBattleUIManager> m_BattleUIManager;
@@ -73,9 +92,17 @@ private:
 	//宝箱報酬データ
 	UPROPERTY(EditDefaultsOnly, Category = "Treasure")
 	TObjectPtr<UChestBox> m_ChestData;
+	//ショップデータ
+	UPROPERTY(EditDefaultsOnly, Category = "Shop")
+	TObjectPtr<UShopData> m_ShopData;
 	//アイテムを受け取るプレイヤー
 	UPROPERTY()
 	TObjectPtr<APlayerActor> m_Player;
+	UPROPERTY(EditDefaultsOnly, Category = "Rest")
+	TSubclassOf<ARestSpawner> m_RestSpawnerClass;
+	//休憩所スポナー
+	UPROPERTY()
+	TObjectPtr<ARestSpawner> m_RestSpawner;
 public:
 	//UIのボタンから呼び出し
 	UFUNCTION(BlueprintCallable,Category ="UI")
@@ -100,4 +127,10 @@ public:
 	//チェストUIを閉じる
 	UFUNCTION()
 	void CloseChestUI();
+	//ショップUIを閉じる
+	UFUNCTION()
+	void CloseShopUI();
+	//休憩場を閉じる
+	UFUNCTION()
+	void CloseRestUI();
 };

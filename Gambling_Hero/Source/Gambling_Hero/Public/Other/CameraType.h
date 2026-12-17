@@ -13,5 +13,7 @@ enum class ECameraType : uint8
 NONE,//なし
 MAP,//マップ
 BATTLE,//バトル
-TREASURE//宝箱
+TREASURE,//宝箱
+SHOP,//店
+REST//休憩所
 };

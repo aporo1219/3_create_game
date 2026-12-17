@@ -2,7 +2,7 @@
 
 
 #include "Controller/GamePlayerController.h"
-
+#include "Actor/RestSpawner.h"
 #include "Blueprint/UserWidget.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -45,27 +45,83 @@ void AGamePlayerController::BeginPlay()
 		)
 	);
 
-	if (!m_MapManager || !m_BattleManager || !m_ResultManager)
+	//休憩所スポナー取得
+	if (!m_RestSpawnerClass)
+	{
+		UE_LOG(LogTemp, Error, TEXT("RestSpawnerClass is NULL"));
+		return;
+	}
+
+	m_RestSpawner = GetWorld()->SpawnActor<ARestSpawner>(
+		m_RestSpawnerClass,
+		FVector::ZeroVector,
+		FRotator::ZeroRotator
+	);
+
+	if (!m_RestSpawner)
+	{
+		UE_LOG(LogTemp, Error, TEXT("RestSpawner Spawn Failed"));
+		return;
+	}
+
+	if (!m_RestSpawner)
+	    return;
+	
+	if (m_RestSpawner)
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("取得したRestSpawner : %s"),
+			*m_RestSpawner->GetName());
+
+		UE_LOG(LogTemp, Warning,
+			TEXT("Spawner Class : %s"),
+			*m_RestSpawner->GetClass()->GetName());
+	}
+	else
+	{
+		UE_LOG(LogTemp, Error, TEXT("RestSpawner is NULL"));
+	}
+	//RestManagerを生成
+	m_RestManager = NewObject<URestManager>(this);
+
+	if (!m_MapManager || !m_BattleManager || !m_ResultManager
+		|| !m_RestManager)
 		return;
 
+	//バトル
 	m_BattleWidget = CreateWidget<UBattleUI>(
 		this,
 		m_BattleWidgetClass
 	);
 
+	//マップ
 	m_MapWidget = CreateWidget<UMapUI>(
 		this,
 		m_MapWidgetClass
 	);
 
+	//リザルト
 	m_ResultlWidget = CreateWidget<UResultUI>(
 		this,
 		m_ResultWidgetClass
 	);
 	
+	//宝箱
 	m_ChestWidget = CreateWidget<UChestUI>(
 		this,
 		m_ChestWidgetClass
+	);
+
+	//店
+	m_ShopWidget = CreateWidget<UShopUI>(
+		this,
+		m_ShopWidgetClass
+	);
+
+	//休憩所
+	m_RestWidget = CreateWidget<URestUI>(
+		this,
+		m_RestWidgetClass
 	);
 
 	if (m_MapWidget)
@@ -91,6 +147,26 @@ void AGamePlayerController::BeginPlay()
 
 		//Controllerを渡す
 		m_ChestWidget->SetPlayerController(this);
+	}
+
+	if (m_ShopWidget)
+	{
+		m_ShopWidget->AddToViewport(Constant::m_UI_PRI);
+		m_ShopWidget->SetVisibility(ESlateVisibility::Collapsed);
+
+		m_ShopWidget->SetPlayerController(this);
+	}
+
+	if (m_RestWidget)
+	{
+		m_RestWidget->AddToViewport(Constant::m_UI_PRI);
+
+		m_RestWidget->SetVisibility(
+			ESlateVisibility::Collapsed
+		);
+
+		//RestManagerを渡す
+		m_RestWidget->Init(m_RestManager);
 	}
 
 	//UIマネジャーも追加
@@ -266,10 +342,58 @@ void AGamePlayerController::ExecuteMapEvent(EMapMassType _MassType,
 
 		UE_LOG(LogTemp, Warning, TEXT("ChestWidget Visible"));
 		break;
+
+		//店マス
+	case EMapMassType::SHOP:
+		// マップUIを非表示
+		HideMapUI();
+
+		// カメラ切り替え
+		ChangeCamera(ECameraType::SHOP);
+
+		if (!m_ShopWidget || !m_BattleManager)
+			return;
+
+		// プレイヤー取得
+		m_Player = m_BattleManager->GetPlayer();
+
+		if (!m_Player || !m_ShopData)
+			return;
+
+		// ショップ初期化
+		m_ShopWidget->InitShop(
+			m_ShopData,
+			m_Player
+		);
+
+		// ショップ表示
+		m_ShopWidget->SetVisibility(
+			ESlateVisibility::Visible
+		);
+
+		break;
+
+		//休憩所マス
+	case EMapMassType::REST:
+		// マップUIを非表示
+		HideMapUI();
+
+		// 休憩カメラに切り替え
+		ChangeCamera(ECameraType::REST);
+
+		// プレイヤー取得
+		m_Player = m_BattleManager->GetPlayer();
+
+		// 休憩開始
+		m_RestManager->StartRest(m_Player,this,m_RestSpawner);
+
+		// 休憩UI表示
+		m_RestWidget->SetVisibility(
+			ESlateVisibility::Visible
+		);
+
+		break;
 	}
-
-	
-
 }
 
 /// <summary>
@@ -329,6 +453,18 @@ void AGamePlayerController::ChangeCamera(ECameraType _Type)
 		l_CameraLoc = FVector(0.0f, -650.0f, 700.0f);
 		l_CameraRot = FRotator(-40.0f, 35.0f, 0.0f);
 		break;
+
+	case ECameraType::SHOP:
+
+		l_CameraLoc = FVector(0.0f, -650.0f, 700.0f);
+		l_CameraRot = FRotator(-40.0f, 35.0f, 0.0f);
+		break;
+
+	case ECameraType::REST:
+
+		l_CameraLoc = FVector(0.0f, -650.0f, 700.0f);
+		l_CameraRot = FRotator(-40.0f, 35.0f, 0.0f);
+		break;
 	}
 
 	//カメラの位置変更
@@ -351,6 +487,46 @@ void AGamePlayerController::CloseChestUI()
 		);
 
 	//マップカメラに戻す
+	ChangeCamera(ECameraType::MAP);
+
+	//マップUIを再表示
+	ShowMapUI();
+}
+
+/// <summary>
+/// ショップUIを閉じる関数
+/// </summary>
+void AGamePlayerController::CloseShopUI()
+{
+	// ショップ非表示
+	if (m_ShopWidget)
+	{
+		m_ShopWidget->SetVisibility(
+			ESlateVisibility::Collapsed
+		);
+	}
+
+	// カメラをマップに戻す
+	ChangeCamera(ECameraType::MAP);
+
+	//マップUIを再表示
+	ShowMapUI();
+}
+
+/// <summary>
+/// ショップUIを閉じる関数
+/// </summary>
+void AGamePlayerController::CloseRestUI()
+{
+	// ショップ非表示
+	if (m_RestWidget)
+	{
+		m_RestWidget->SetVisibility(
+			ESlateVisibility::Collapsed
+		);
+	}
+
+	// カメラをマップに戻す
 	ChangeCamera(ECameraType::MAP);
 
 	//マップUIを再表示

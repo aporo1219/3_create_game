@@ -5,6 +5,7 @@
 #include "Components/TextBlock.h"
 #include "Components/Image.h"
 #include "Components/ScrollBox.h"
+#include "Components/ProgressBar.h"
 #include "Engine/Texture2D.h"
 #include "UI/ItemSlotUI.h"
 #include "Actor/PlayerActor.h"
@@ -18,6 +19,21 @@
 /// <param name="_MaxHP"></param>
 void UBattleUI::UpdatePlayerHP(int32 _CurrentHP, int32 _MaxHP)
 {
+	//最大HPチェック
+	if (_MaxHP <= 0)
+		return;
+
+	//HP割合計算
+	float l_HPPercent = FMath::Clamp(
+		static_cast<float>(_CurrentHP) / static_cast<float>(_MaxHP),
+		0.0f,
+		Constant::m_NORMARIZE_BAR
+	);
+
+	//HPバーの更新
+	if (m_PlayerHPBar)
+		m_PlayerHPBar->SetPercent(l_HPPercent);
+
 	if (m_PlayerHPText)
 		m_PlayerHPText->SetText(
 			FText::FromString(
